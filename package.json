@@ -1,0 +1,49 @@
+{
+  "name": "banque-pokemon",
+  "productName": "Banque Pokemon",
+  "version": "0.9.0",
+  "description": "Banque Pokémon façon Pokémon Home pour Pokémon Journey : boîtes, Pokédex global, transferts entre parties, jeux officiels et Cadeaux Mystère.",
+  "author": "Ednid Factory",
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "donnees": "node scripts/copier-donnees.js",
+    "build": "electron-builder --win dir --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.ednidfactory.banque-pokemon",
+    "productName": "Banque Pokemon",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "serveur.js",
+      "src/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "page",
+        "to": "page"
+      },
+      {
+        "from": "donnees",
+        "to": "donnees"
+      }
+    ],
+    "asar": true,
+    "win": {
+      "icon": "build/icon.ico",
+      "target": "dir"
+    }
+  }
+}

@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Banque Pokémon</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --fond1: #dff6f1; --fond2: #c5ece4; --panneau: #ffffff; --panneau2: #f1faf8; --bord: #b5e2d9; --encre: #1f3a40;
+    --doux: #5f7f84; --accent: #00b09e; --accent2: #008c7e; --accent-encre: #fff; --case: #eaf8f5; --case-bord: #c3e9e1;
+    --curseur: #ffa01e; --danger: #e0565b; --attente: #ffeec8; --attente-encre: #8a5a00; --envoi: #d9ecff;
+    --barre: #00b09e; --ombre: 0 2px 8px rgba(0, 90, 80, .12); --rond: 18px;
+  }
+  :root.sombre {
+    --fond1: #13221f; --fond2: #1a2e2b; --panneau: #22363a; --panneau2: #2a4044; --bord: #3c5a5c; --encre: #e7f3f1;
+    --doux: #9dbab8; --accent: #00a090; --accent2: #007a6e; --case: #2c4447; --case-bord: #3f5d60;
+    --curseur: #ffcd46; --danger: #f06a6f; --attente: #5a4a22; --attente-encre: #ffd98a; --envoi: #24405e;
+    --barre: #19c2ae; --ombre: 0 2px 10px rgba(0, 0, 0, .35);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font: 14px/1.35 "Segoe UI", system-ui, sans-serif; color: var(--encre); user-select: none;
+    background: radial-gradient(circle at 12% 18%, rgba(255,255,255,.55) 0 90px, transparent 91px),
+                radial-gradient(circle at 88% 80%, rgba(255,255,255,.45) 0 130px, transparent 131px),
+                linear-gradient(160deg, var(--fond1), var(--fond2));
+    display: grid; grid-template-rows: auto auto 1fr auto;
+  }
+  :root.sombre body { background: linear-gradient(160deg, var(--fond1), var(--fond2)); }
+  /* rangées fixes : le bandeau caché (display: none) ne doit pas décaler la grille */
+  body > header { grid-row: 1; } #bandeau { grid-row: 2; } body > main { grid-row: 3; } body > footer { grid-row: 4; }
+  body { min-width: 0; overflow: hidden; }
+  @media (max-width: 1380px) {
+    header { gap: 10px; padding: 10px 12px; }
+    header .stats { display: none; }
+    .recherche { width: 130px; }
+    header .btn { padding: 5px 10px; }
+  }
+  button, input, select { font: inherit; color: inherit; }
+  header { display: flex; align-items: center; gap: 14px; padding: 10px 16px; background: var(--accent); color: var(--accent-encre); box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+  .logo { display: flex; align-items: center; gap: 9px; font-weight: 800; letter-spacing: .08em; font-size: 17px; white-space: nowrap; }
+  .logo i { width: 26px; height: 26px; border-radius: 50%; background: #fff; position: relative; overflow: hidden; }
+  .logo i::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 50%; background: var(--accent2); }
+  .logo i::after { content: ""; position: absolute; left: 8px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--accent2); }
+  nav { display: flex; gap: 4px; background: rgba(0,0,0,.12); border-radius: 999px; padding: 3px; }
+  nav button { border: 0; background: none; color: #fff; padding: 5px 16px; border-radius: 999px; cursor: pointer; font-weight: 600; opacity: .85; }
+  nav button.actif { background: #fff; color: var(--accent2); opacity: 1; }
+  header .espace { flex: 1; }
+  header .stats { font-size: 13px; opacity: .9; white-space: nowrap; }
+  .btn { border: 1px solid var(--bord); background: var(--panneau); border-radius: 999px; padding: 5px 13px; cursor: pointer; box-shadow: var(--ombre); white-space: nowrap; }
+  header .btn { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.4); color: #fff; box-shadow: none; }
+  .btn:hover:not(:disabled) { filter: brightness(1.05); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  header .btn.principal { background: #fff; color: var(--accent2); font-weight: 700; border-color: #fff; }
+  .btn.danger { color: var(--danger); }
+  .recherche { border: 1px solid rgba(255,255,255,.45); background: rgba(255,255,255,.18); color: #fff; border-radius: 999px; padding: 5px 12px; width: 160px; outline: none; }
+  .recherche::placeholder { color: rgba(255,255,255,.8); }
+  #bandeau { display: none; padding: 7px 16px; font-weight: 600; }
+  #bandeau.visible { display: flex; gap: 12px; align-items: center; }
+  #bandeau.alerte { background: #fff1d6; color: #7a4a00; }
+  #bandeau.erreur { background: #fde0e0; color: #8a1f1f; }
+  :root.sombre #bandeau.alerte { background: #4a3a14; color: #ffd98a; }
+  :root.sombre #bandeau.erreur { background: #4a1e22; color: #ffb3b3; }
+  main { min-height: 0; padding: 14px; }
+  .vue { display: none; height: 100%; min-height: 0; gap: 14px; }
+  .vue.active { display: grid; }
+  #vue-boites { grid-template-columns: 1fr 1fr 290px; }
+  #vue-dex { grid-template-columns: 1fr 300px; }
+  #vue-cadeaux { grid-template-columns: 1fr 320px; }
+  .code { display: flex; gap: 6px; align-items: center; flex: 1; }
+  .code input { flex: 1; max-width: 260px; border: 1px solid var(--bord); border-radius: 999px; padding: 5px 12px; background: var(--panneau2); color: inherit; text-transform: uppercase; letter-spacing: .08em; }
+  #cadeaux-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; width: 100%; align-content: start; }
+  .cadeau { display: flex; gap: 10px; align-items: center; background: var(--case); border: 1px solid var(--case-bord); border-radius: 16px; padding: 10px 12px; cursor: pointer; position: relative; }
+  .cadeau.choisi { outline: 3px solid var(--curseur); }
+  .cadeau.recu, .cadeau.ferme { opacity: .6; }
+  .cadeau .boite-cadeau { width: 46px; height: 46px; flex: none; border-radius: 12px; display: grid; place-items: center; font-size: 26px; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+  .cadeau .txt { min-width: 0; flex: 1; }
+  .cadeau .txt b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cadeau .txt span { font-size: 12px; color: var(--doux); }
+  .cadeau .pastille { position: absolute; top: 6px; right: 9px; font-size: 11px; font-weight: 700; color: var(--accent2); }
+  .contenu-cadeau { display: grid; gap: 6px; }
+  .contenu-cadeau .ligne { display: flex; align-items: center; gap: 8px; background: var(--panneau2); border-radius: 10px; padding: 4px 8px; font-size: 13px; }
+  .contenu-cadeau .icone, .contenu-cadeau .lettres { width: 40px; height: 40px; flex: none; display: grid; place-items: center; }
+  .contenu-cadeau img { width: 28px; height: 28px; image-rendering: pixelated; }
+  .contenu-cadeau .ligne span { color: var(--doux); margin-left: auto; font-size: 12px; }
+  .panneau { background: var(--panneau); border: 1px solid var(--bord); border-radius: var(--rond); box-shadow: var(--ombre); min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .entete { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 9px 12px; background: var(--panneau2); border-bottom: 1px solid var(--bord); }
+  .entete .titre { flex: 1; text-align: center; font-weight: 700; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+  .entete .titre small { display: block; font-weight: 400; font-size: 12px; color: var(--doux); }
+  .entete input { flex: 1; text-align: center; font-weight: 700; font-size: 15px; border: 1px solid var(--accent); border-radius: 8px; background: var(--panneau); }
+  .etiquette { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #fff; background: var(--accent); border-radius: 999px; padding: 2px 9px; }
+  .etiquette.jeu { background: #5b7fd6; }
+  #panneau-banque .entete:first-child .btn { padding: 4px 10px; font-size: 13px; }
+  .fleche { width: 32px; height: 30px; padding: 0; }
+  select.choix-jeu { flex: 1; min-width: 0; border: 1px solid var(--bord); border-radius: 999px; padding: 4px 10px; background: var(--panneau); }
+  .corps { padding: 12px; overflow: auto; flex: 1; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .grille { display: grid; grid-template-columns: repeat(6, 64px); grid-auto-rows: 64px; gap: 6px; }
+  .case { position: relative; background: var(--case); border: 1px solid var(--case-bord); border-radius: 14px; cursor: pointer; display: grid; place-items: center; padding-bottom: 8px; }
+  .case.vide { cursor: default; }
+  .case.choisie { outline: 3px solid var(--curseur); outline-offset: 1px; }
+  .case.survol { border-color: var(--curseur); background: var(--panneau2); }
+  .case.inconnu { background: color-mix(in srgb, var(--danger) 16%, var(--case)); }
+  .case.attente { background: var(--attente); border-style: dashed; }
+  .case.parti .icone, .case.parti .lettres { opacity: .3; }
+  .case.estompe .icone, .case.estompe .lettres { opacity: .18; }
+  .case .niv { position: absolute; bottom: 2px; right: 6px; font-size: 10px; color: var(--doux); }
+  .case .marque { position: absolute; top: 2px; left: 5px; font-size: 11px; }
+  .case .marque.shiny { color: #e0a000; }
+  .case.obscur { background: radial-gradient(circle, rgba(120, 40, 160, .35), var(--case) 70%); border-color: #8a4fb0; }
+  .case .marque.obscur { left: auto; right: 5px; color: #8a4fb0; font-weight: 800; }
+  .encart.obscur { background: rgba(120, 40, 160, .16); color: inherit; }
+  .case .badge { position: absolute; top: 2px; right: 5px; font-size: 11px; font-weight: 800; color: var(--attente-encre); }
+  .icone { width: 56px; height: 56px; background-size: 200% 100%; background-position: 0 0; image-rendering: pixelated; background-repeat: no-repeat; }
+  .case.choisie .icone, .grand .icone { animation: anim .5s steps(1) infinite; }
+  @keyframes anim { 0% { background-position: 0 0; } 50% { background-position: 100% 0; } }
+  .lettres { font-weight: 700; font-size: 14px; color: var(--doux); }
+  .note { font-size: 12px; color: var(--doux); text-align: center; max-width: 420px; }
+  .file { width: 100%; border-top: 1px dashed var(--bord); padding-top: 8px; }
+  .file h5 { margin: 0 0 6px; font-size: 12px; color: var(--doux); text-align: center; font-weight: 600; }
+  .file .grille { justify-content: center; grid-template-columns: repeat(auto-fill, 64px); }
+  .file .case { background: var(--envoi); border-style: dashed; }
+  .vide-jeu { color: var(--doux); text-align: center; padding: 30px 16px; line-height: 1.6; }
+  .fiche { padding: 14px; overflow: auto; display: block; }
+  .fiche .rien { color: var(--doux); text-align: center; margin-top: 40px; }
+  .grand { display: flex; gap: 10px; align-items: center; }
+  .grand .icone { width: 96px; height: 96px; flex: none; }
+  .grand .lettres { width: 96px; height: 96px; display: grid; place-items: center; font-size: 26px; flex: none; }
+  .grand h3 { margin: 0; font-size: 18px; }
+  .grand .espece { color: var(--doux); }
+  .genre-m { color: #3a7fd6; } .genre-f { color: #d6457a; }
+  .encart { margin: 8px 0; padding: 7px 9px; border-radius: 10px; font-size: 13px; background: var(--attente); color: var(--attente-encre); }
+  .encart.erreur { background: color-mix(in srgb, var(--danger) 15%, transparent); color: inherit; }
+  .encart.info { background: var(--envoi); color: inherit; }
+  .infos { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 10px 0; font-size: 13px; }
+  .infos dt { color: var(--doux); }
+  .infos dd { margin: 0; display: flex; align-items: center; gap: 4px; }
+  .infos img { width: 24px; height: 24px; image-rendering: pixelated; }
+  h4 { margin: 12px 0 5px; font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--doux); }
+  .stat { display: grid; grid-template-columns: 70px 1fr 30px; gap: 6px; align-items: center; font-size: 12px; margin: 2px 0; }
+  .jauge { height: 7px; background: var(--case); border-radius: 4px; overflow: hidden; }
+  .jauge i { display: block; height: 100%; background: var(--barre); border-radius: 4px; }
+  .attaques { display: grid; gap: 4px; }
+  .attaque { display: flex; justify-content: space-between; background: var(--panneau2); border-radius: 8px; padding: 4px 9px; font-size: 13px; }
+  .attaque span:last-child { color: var(--doux); }
+  .filtres { display: flex; gap: 6px; align-items: center; }
+  .filtres button { border: 1px solid var(--bord); background: var(--panneau); border-radius: 999px; padding: 3px 12px; cursor: pointer; }
+  .filtres button.actif { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .progression { flex: 1; display: flex; align-items: center; gap: 8px; font-size: 13px; white-space: nowrap; }
+  .progression .jauge { flex: 1; height: 9px; }
+  #dex-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; width: 100%; align-content: start; }
+  .carte { background: var(--case); border: 1px solid var(--case-bord); border-radius: 14px; padding: 6px 4px 5px; text-align: center; cursor: pointer; position: relative; }
+  .carte.choisie { outline: 3px solid var(--curseur); }
+  .carte .icone, .carte .rond, .carte .lettres { width: 48px; height: 48px; margin: 0 auto; }
+  .carte .lettres { display: grid; place-items: center; }
+  .carte .rond { display: grid; place-items: center; border-radius: 50%; background: var(--panneau2); color: var(--doux); font-weight: 700; }
+  .carte .num { font-size: 10px; color: var(--doux); }
+  .carte .nom { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .carte.manquant .nom { color: var(--doux); }
+  .carte .coche { position: absolute; top: 4px; right: 6px; color: var(--accent); font-weight: 900; font-size: 12px; }
+  .carte .nb { position: absolute; top: 4px; left: 6px; font-size: 10px; color: var(--doux); }
+  .liens { display: flex; flex-direction: column; gap: 4px; }
+  .liens button { text-align: left; border: 1px solid var(--bord); background: var(--panneau2); border-radius: 10px; padding: 4px 8px; cursor: pointer; font-size: 13px; }
+  .tag { display: inline-block; font-size: 12px; background: var(--panneau2); border: 1px solid var(--bord); border-radius: 999px; padding: 1px 9px; margin: 2px 3px 2px 0; }
+  footer { display: flex; gap: 16px; padding: 5px 16px; font-size: 12px; color: var(--doux); background: var(--panneau); border-top: 1px solid var(--bord); }
+  footer .etat { margin-left: auto; font-weight: 600; }
+  footer .etat.modifie { color: var(--danger); }
+  .voile { position: fixed; inset: 0; background: rgba(0, 30, 30, .35); display: none; place-items: center; z-index: 10; }
+  .voile.visible { display: grid; }
+  .dialogue { background: var(--panneau); border-radius: 18px; padding: 18px; width: 400px; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+  .dialogue p { margin: 0 0 16px; white-space: pre-line; }
+  .dialogue .actions { display: flex; gap: 6px; justify-content: flex-end; }
+  .apercu-boites { width: 640px; }
+  .apercu-boites .liste { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; max-height: 60vh; overflow: auto; }
+  .mini-boite { border: 1px solid var(--bord); border-radius: 12px; padding: 6px; cursor: pointer; background: var(--panneau2); }
+  .mini-boite.actif { outline: 3px solid var(--curseur); }
+  .mini-boite.survol { border-color: var(--curseur); }
+  .mini-boite .points { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; margin-bottom: 4px; }
+  .mini-boite .points i { aspect-ratio: 1; border-radius: 3px; background: var(--case-bord); }
+  .mini-boite .points i.plein { background: var(--accent); }
+  .mini-boite .points i.attente { background: var(--curseur); }
+  .mini-boite div:last-child { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .import { width: min(980px, 94vw); max-height: 90vh; display: flex; flex-direction: column; gap: 10px; }
+  .import h3 { margin: 0; font-size: 18px; }
+  .import .reglages { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; font-size: 13px; }
+  .import .reglages label { display: flex; align-items: center; gap: 6px; }
+  .import .reglages select { border: 1px solid var(--bord); border-radius: 999px; padding: 3px 10px; background: var(--panneau); }
+  .import .liste { overflow: auto; flex: 1; min-height: 120px; border: 1px solid var(--bord); border-radius: 12px; padding: 8px; background: var(--panneau2); }
+  .import .groupe h5 { margin: 8px 4px 6px; font-size: 12px; color: var(--doux); text-transform: uppercase; letter-spacing: .06em; }
+  .import .cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; }
+  .import .ligne { display: flex; align-items: center; gap: 8px; background: var(--panneau); border: 1px solid var(--bord); border-radius: 12px; padding: 4px 8px; cursor: pointer; }
+  .import .ligne.off { opacity: .55; cursor: default; }
+  .import .ligne .icone, .import .ligne .lettres { width: 40px; height: 40px; flex: none; display: grid; place-items: center; }
+  .import .ligne .txt { flex: 1; min-width: 0; font-size: 12px; }
+  .import .ligne .txt b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .import .ligne .txt span { color: var(--doux); }
+  .import .ligne .txt em { color: var(--danger); font-style: normal; }
+  .import .bas { display: flex; gap: 8px; align-items: center; }
+  .import .bas .note { text-align: left; flex: 1; max-width: none; }
+  #toast { position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%); background: var(--encre); color: var(--panneau); padding: 8px 16px; border-radius: 999px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
+  #toast.visible { opacity: .95; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><i></i>BANQUE POKÉMON</div>
+  <nav>
+    <button id="nav-boites" class="actif">Boîtes</button>
+    <button id="nav-dex">Pokédex</button>
+    <button id="nav-cadeaux">Cadeaux</button>
+  </nav>
+  <span class="stats" id="stats"></span>
+  <span class="espace"></span>
+  <input class="recherche" id="recherche" placeholder="Rechercher…" title="Nom, espèce, dresseur ou jeu d'origine" spellcheck="false">
+  <button class="btn" id="annuler" title="Annuler (Ctrl+Z)">Annuler</button>
+  <button class="btn" id="recharger" title="Relire la Banque et les copies des jeux">Recharger</button>
+  <button class="btn principal" id="enregistrer" title="Enregistrer (Ctrl+S)">Enregistrer</button>
+  <button class="btn" id="theme" title="Thème clair / sombre">Thème</button>
+</header>
+<div id="bandeau"></div>
+<main>
+  <section class="vue active" id="vue-boites">
+    <div class="panneau" id="panneau-jeu">
+      <div class="entete">
+        <span class="etiquette jeu">JEU</span>
+        <select class="choix-jeu" id="choix-jeu"></select>
+      </div>
+      <div class="entete">
+        <button class="btn fleche" id="jeu-prec">‹</button>
+        <div class="titre" id="jeu-titre"></div>
+        <button class="btn fleche" id="jeu-suiv">›</button>
+      </div>
+      <div class="corps" id="jeu-corps"></div>
+    </div>
+    <div class="panneau" id="panneau-banque">
+      <div class="entete">
+        <span class="etiquette">BANQUE</span>
+        <span style="flex:1"></span>
+        <button class="btn" id="trier" title="Range la boîte par numéro du Pokédex">Trier</button>
+        <button class="btn" id="officiel" title="Transférer des Pokémon depuis une sauvegarde de Rouge, Bleu, Jaune, Or, Argent, Cristal, Rubis, Saphir, Émeraude, Rouge Feu, Vert Feuille, Colosseum, XD, Diamant, Perle, Platine, Or HeartGold, Argent SoulSilver, Noir, Blanc, Noir 2, Blanc 2, X, Y, Rubis Oméga, Saphir Alpha, Soleil, Lune, Ultra-Soleil, Ultra-Lune, Épée, Bouclier, Diamant Étincelant, Perle Scintillante, Légendes Arceus, Écarlate, Violet ou Légendes Z-A">Jeu officiel…</button>
+        <button class="btn" id="importer" title="Ajouter un Pokémon exporté (.json)">Importer…</button>
+        <button class="btn" id="exporter" title="Copie du Pokémon choisi dans un fichier">Exporter</button>
+        <button class="btn danger" id="relacher" title="Relâcher (Suppr)">Relâcher</button>
+      </div>
+      <div class="entete">
+        <button class="btn fleche" id="banque-prec">‹</button>
+        <div class="titre" id="banque-titre" title="Clic : toutes les boîtes · Double-clic : renommer"></div>
+        <button class="btn fleche" id="banque-suiv">›</button>
+      </div>
+      <div class="corps"><div class="grille" id="banque-grille"></div></div>
+      <input type="file" id="fichier-import" accept=".json,application/json" hidden multiple>
+      <input type="file" id="fichier-officiel" hidden>
+    </div>
+    <aside class="panneau fiche" id="fiche"></aside>
+  </section>
+  <section class="vue" id="vue-dex">
+    <div class="panneau">
+      <div class="entete">
+        <div class="filtres">
+          <button data-filtre="tous" class="actif">Tous</button>
+          <button data-filtre="enregistres">Enregistrés</button>
+          <button data-filtre="manquants">Manquants</button>
+        </div>
+        <div class="progression"><div class="jauge"><i id="dex-jauge"></i></div><span id="dex-compte"></span></div>
+      </div>
+      <div class="corps"><div id="dex-grille"></div></div>
+    </div>
+    <aside class="panneau fiche" id="dex-fiche"></aside>
+  </section>
+  <section class="vue" id="vue-cadeaux">
+    <div class="panneau">
+      <div class="entete">
+        <div class="code">
+          <input id="cadeau-code" placeholder="Code du cadeau" spellcheck="false" maxlength="32">
+          <button class="btn principal" id="cadeau-code-ok">Valider</button>
+        </div>
+        <span class="note" id="cadeaux-note"></span>
+      </div>
+      <div class="corps"><div id="cadeaux-liste"></div></div>
+    </div>
+    <aside class="panneau fiche" id="cadeau-fiche"></aside>
+  </section>
+</main>
+<footer>
+  <span id="chemin"></span>
+  <span>Glisser-déposer entre le jeu et la Banque · Les transferts se font au prochain lancement de la partie</span>
+  <span class="etat" id="etat"></span>
+</footer>
+<div class="voile" id="voile">
+  <div class="dialogue">
+    <p id="dialogue-texte"></p>
+    <div class="actions">
+      <button class="btn" id="dialogue-non">Annuler</button>
+      <button class="btn" id="dialogue-oui" style="background:var(--accent);color:#fff;border-color:var(--accent)">Confirmer</button>
+    </div>
+  </div>
+</div>
+<div class="voile" id="voile-boites">
+  <div class="dialogue apercu-boites">
+    <div class="liste" id="apercu-liste"></div>
+    <div class="actions"><button class="btn" id="apercu-fermer">Fermer</button></div>
+  </div>
+</div>
+<div class="voile" id="voile-officiel">
+  <div class="dialogue import">
+    <h3>Transfert depuis un jeu officiel</h3>
+    <div class="reglages" id="officiel-reglages"></div>
+    <div class="liste" id="officiel-liste"></div>
+    <div class="bas">
+      <span class="note" id="officiel-note"></span>
+      <button class="btn" id="officiel-tout">Tout cocher</button>
+      <button class="btn" id="officiel-fermer">Fermer</button>
+      <button class="btn" id="officiel-ok" style="background:var(--accent);color:#fff;border-color:var(--accent)">Transférer</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+<script src="/outils/officiel.js"></script>
+<script>
+'use strict';
+// ---------------------------------------------------------------------------------------------------------------
+// Banque Pokémon (façon Pokémon Home) : boîtes de la Banque, PC des parties et Pokédex global.
+// Fichiers (dossier %APPDATA%\Banque Pokemon, lus et écrits par serveur.ps1) :
+//   banque.json      la Banque, partagée avec les jeux (plugin « banque », voir scripts/banque/scripts/)
+//   jeux/<clé>.json  copie de l'équipe, du PC et du Pokédex d'une partie, écrite par le jeu à chaque sauvegarde
+// Transferts : la page ne touche jamais aux sauvegardes. Elle note la demande dans banque.json et le jeu la fait au
+// prochain chargement de la partie :
+//   partie -> Banque : copie dans la Banque marquée « attente » (le vrai Pokémon la remplace quand le jeu le retire)
+//   Banque -> partie : le Pokémon passe dans banque.envois[clé] (le jeu le range dans son PC)
+// ---------------------------------------------------------------------------------------------------------------
+const BOITES = 20, TAILLE = 30, COLONNES = 6, FORMAT = 1;
+const JETON = location.hash.slice(1);
+const $ = (id) => document.getElementById(id);
+
+const etat = {
+  banque: null, mtime: '0', verrou: false, modifie: false, horsLigne: false, historique: [],
+  vue: 'boites', recherche: '',
+  boite: 0,                     // boîte de la Banque affichée
+  jeux: [],                     // copies des PC des parties
+  jeu: null,                    // clé de la partie affichée
+  vueJeu: -1,                   // -1 : équipe, sinon boîte du PC
+  choix: null,                  // { cote: 'banque'|'jeu'|'envoi', index }
+  dexFiltre: 'tous', dexChoix: null
+};
+
+// --- Serveur ----------------------------------------------------------------------------------------------------
+const api = (chemin, options = {}) => fetch(chemin, { ...options, headers: { 'X-Banque': JETON, ...(options.headers || {}) } });
+
+async function charger() {
+  let reponse;
+  try { reponse = await api('/api/banque'); } catch (e) { return horsLigne(); }
+  if (reponse.status === 403) return bandeau('erreur', 'Ouvre le logiciel avec « Banque Pokemon.bat » (à la racine du projet).');
+  const texte = await reponse.text();
+  etat.mtime = reponse.headers.get('X-Mtime') || '0';
+  etat.verrou = reponse.headers.get('X-Verrou') === '1';
+  $('chemin').textContent = decodeURIComponent(reponse.headers.get('X-Chemin') || '');
+  try {
+    etat.banque = normaliser(texte.trim() ? JSON.parse(texte) : {});
+  } catch (e) {
+    etat.banque = null;
+    bandeau('erreur', 'Le fichier de la Banque est illisible : il n\'est pas modifié. Regarde la copie banque.json.bak dans le même dossier.');
+    return dessiner();
+  }
+  etat.modifie = false;
+  etat.historique = [];
+  etat.choix = null;
+  await chargerJeux();
+  majBandeau();
+  dessiner();
+}
+
+async function chargerJeux() {
+  const jeux = [];
+  try {
+    const liste = (await (await api('/api/jeux')).text()).split('\n').map((s) => s.trim()).filter(Boolean);
+    for (const nom of liste) {
+      try {
+        const data = await (await api('/api/jeu?nom=' + encodeURIComponent(nom))).json();
+        if (data && typeof data.cle === 'string') jeux.push(normaliserJeu(data));
+      } catch (e) { /* copie illisible : ignorée */ }
+    }
+  } catch (e) { /* pas de copie */ }
+  jeux.sort((a, b) => (b.date || 0) - (a.date || 0));
+  etat.jeux = jeux;
+  if (!jeux.some((j) => j.cle === etat.jeu)) { etat.jeu = jeux.length ? jeux[0].cle : null; etat.vueJeu = -1; }
+}
+
+function normaliserJeu(data) {
+  const liste = (l, n) => (Array.isArray(l) ? l : []).slice(0, n).map((e) => (e && typeof e === 'object' && e.pokemon ? e : null));
+  return {
+    ...data,
+    equipe: liste(data.equipe, 6).filter(Boolean),
+    boites: (Array.isArray(data.boites) ? data.boites : []).map((b, i) => {
+      const p = liste(b && b.pokemon, TAILLE);
+      while (p.length < TAILLE) p.push(null);
+      return { name: (b && b.name) || `Boîte ${i + 1}`, pokemon: p };
+    }),
+    dex: { vus: (data.dex && Array.isArray(data.dex.vus) && data.dex.vus) || [], captures: (data.dex && Array.isArray(data.dex.captures) && data.dex.captures) || [] }
+  };
+}
+
+async function enregistrer() {
+  if (!etat.banque || !etat.modifie || etat.verrou) return;
+  let reponse;
+  try {
+    reponse = await api('/api/banque', { method: 'POST', body: JSON.stringify(etat.banque), headers: { 'Content-Type': 'application/json; charset=utf-8', 'X-Mtime-Attendu': etat.mtime } });
+  } catch (e) { return horsLigne(); }
+  if (reponse.ok) {
+    etat.mtime = reponse.headers.get('X-Mtime') || etat.mtime;
+    etat.modifie = false;
+    toast('Banque enregistrée');
+    return dessiner();
+  }
+  const raison = await reponse.text();
+  if (raison === 'verrou') {
+    etat.verrou = true;
+    majBandeau();
+    toast('Un jeu a la Banque ouverte : enregistrement impossible');
+  } else if (raison === 'modifie') {
+    bandeau('erreur', 'La Banque a été modifiée par un jeu depuis son ouverture ici. Recharge-la (tes derniers changements seront perdus).', { texte: 'Recharger', action: () => charger() });
+  } else {
+    bandeau('erreur', 'Enregistrement impossible : ' + raison);
+  }
+}
+
+async function ping() {
+  if (etat.horsLigne) return;
+  try {
+    const reponse = await api('/api/ping', { method: 'POST' });
+    const verrou = reponse.headers.get('X-Verrou') === '1';
+    const mtime = reponse.headers.get('X-Mtime');
+    if (verrou !== etat.verrou) { etat.verrou = verrou; majBandeau(); dessiner(); }
+    if (!verrou && mtime && mtime !== etat.mtime) {
+      if (!etat.modifie) { await charger(); toast('Banque mise à jour par un jeu'); }
+      else bandeau('erreur', 'Un jeu a modifié la Banque pendant que tu la rangeais ici. Recharge-la (tes derniers changements seront perdus).', { texte: 'Recharger', action: () => charger() });
+    }
+  } catch (e) { horsLigne(); }
+}
+
+function horsLigne() {
+  etat.horsLigne = true;
+  bandeau('erreur', 'Le logiciel est arrêté. Relance « Banque Pokemon.bat » (à la racine du projet).');
+  dessiner();
+}
+
+// --- Données de la Banque ---------------------------------------------------------------------------------------
+function normaliser(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) data = {};
+  const boites = Array.isArray(data.boxes) ? data.boxes.filter((b) => b && typeof b === 'object').slice(0, BOITES) : [];
+  const propres = boites.map((b, i) => {
+    const liste = (Array.isArray(b.pokemon) ? b.pokemon : []).slice(0, TAILLE).map((e) => (e && typeof e === 'object' && !Array.isArray(e) ? e : null));
+    while (liste.length < TAILLE) liste.push(null);
+    return { ...b, name: typeof b.name === 'string' && b.name ? b.name.slice(0, 24) : `Banque ${i + 1}`, pokemon: liste };
+  });
+  while (propres.length < BOITES) propres.push({ name: `Banque ${propres.length + 1}`, pokemon: Array(TAILLE).fill(null) });
+  const dex = data.dex && typeof data.dex === 'object' && !Array.isArray(data.dex) ? data.dex : {};
+  const envois = data.envois && typeof data.envois === 'object' && !Array.isArray(data.envois) ? data.envois : {};
+  return { ...data, format: FORMAT, boxes: propres, dex, envois };
+}
+
+const pk = (entree) => (entree && typeof entree.pokemon === 'object' && entree.pokemon) || {};
+const boiteActuelle = () => etat.banque.boxes[etat.boite];
+const jeuActuel = () => etat.jeux.find((j) => j.cle === etat.jeu) || null;
+const nomJeu = (j) => `${j.jeu_nom || j.jeu} · ${j.sauvegarde || ''}${j.dresseur ? ' · ' + j.dresseur : ''}`;
+const envoisJeu = () => (etat.jeu && Array.isArray(etat.banque.envois[etat.jeu]) ? etat.banque.envois[etat.jeu] : []);
+const nouvelId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+const origine = (e) => (e && e.origine && e.origine.jeu_nom) || (e && (e.jeu_nom || e.jeu)) || '';
+
+function contenuJeu() {
+  const j = jeuActuel();
+  if (!j) return [];
+  if (etat.vueJeu < 0) { const l = j.equipe.slice(); while (l.length < 6) l.push(null); return l; }
+  return (j.boites[etat.vueJeu] || { pokemon: [] }).pokemon;
+}
+
+// Demandes en cours (partie -> Banque) : « clé|uid » -> [boîte, case]
+function demandes() {
+  const m = new Map();
+  etat.banque.boxes.forEach((b, bi) => b.pokemon.forEach((e, i) => { if (e && e.attente) m.set(e.attente.cle + '|' + e.attente.uid, [bi, i]); }));
+  return m;
+}
+
+const total = () => etat.banque.boxes.reduce((n, b) => n + b.pokemon.filter(Boolean).length, 0);
+
+function modifier(action) {
+  if (!etat.banque || etat.verrou) { toast(etat.verrou ? 'Lecture seule : un jeu a la Banque ouverte' : 'Banque indisponible'); return false; }
+  etat.historique.push(JSON.stringify({ boxes: etat.banque.boxes, envois: etat.banque.envois, dex: etat.banque.dex }));
+  if (etat.historique.length > 100) etat.historique.shift();
+  action();
+  etat.modifie = true;
+  dessiner();
+  return true;
+}
+
+function annuler() {
+  if (!etat.historique.length || etat.verrou) return;
+  Object.assign(etat.banque, JSON.parse(etat.historique.pop()));
+  etat.modifie = true;
+  etat.choix = null;
+  dessiner();
+}
+
+function placeLibre(depuis) {
+  for (let k = 0; k < BOITES; k++) {
+    const b = (depuis + k) % BOITES;
+    const i = etat.banque.boxes[b].pokemon.indexOf(null);
+    if (i >= 0) return [b, i];
+  }
+  return null;
+}
+
+// --- Données du jeu (noms, icônes) : lues dans le dossier du projet -----------------------------------------------
+const cache = new Map(), textes = new Map(), images = new Map();
+const lireJson = (chemin) => { if (!cache.has(chemin)) cache.set(chemin, fetch('/jeu/' + chemin).then((r) => (r.ok ? r.json() : null)).catch(() => null)); return cache.get(chemin); };
+function lireTexte(fichier) {
+  if (!textes.has(fichier)) textes.set(fichier, fetch(`/jeu/Data/Text/Dialogs/${fichier}.csv`).then((r) => (r.ok ? r.text() : '')).then(analyserCsv).catch(() => null));
+  return textes.get(fichier);
+}
+function imageExiste(url) {
+  if (!images.has(url)) images.set(url, new Promise((ok) => { const i = new Image(); i.onload = () => ok(true); i.onerror = () => ok(false); i.src = url; }));
+  return images.get(url);
+}
+function analyserCsv(texte) {
+  if (!texte) return null;
+  const lignes = [];
+  let ligne = [], champ = '', guillemets = false;
+  for (let i = 0; i < texte.length; i++) {
+    const c = texte[i];
+    if (guillemets) {
+      if (c === '"' && texte[i + 1] === '"') { champ += '"'; i++; } else if (c === '"') guillemets = false; else champ += c;
+    } else if (c === '"') guillemets = true;
+    else if (c === ',') { ligne.push(champ); champ = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && texte[i + 1] === '\n') i++; ligne.push(champ); lignes.push(ligne); ligne = []; champ = ''; }
+    else champ += c;
+  }
+  if (champ || ligne.length) { ligne.push(champ); lignes.push(ligne); }
+  const entete = lignes.shift() || [];
+  const col = Math.max(0, entete.indexOf('fr'));
+  return lignes.map((l) => l[col] || l[0] || '');
+}
+const joli = (s) => String(s || '?').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+const symboleOk = (s) => typeof s === 'string' && /^[a-z0-9_]{1,40}$/.test(s);
+
+// Espèce : { id, nom, icone, connue, types }
+const especesInfo = new Map();
+function infoEspece(d) {
+  const cle = `${d.id}|${d.form || 0}|${d.shiny ? 1 : 0}|${d.gender === 2 ? 2 : 1}`;
+  if (especesInfo.has(cle)) return especesInfo.get(cle);
+  const info = { id: 9999, nom: joli(d.id), icone: null, connue: null, types: [] };
+  especesInfo.set(cle, info);
+  if (!symboleOk(d.id)) { info.connue = false; return info; }
+  lireJson(`Data/Studio/pokemon/${d.id}.json`).then(async (json) => {
+    info.connue = !!json;
+    if (json) {
+      info.id = json.id;
+      const forme = (json.forms || []).find((f) => f.form === (d.form || 0)) || (json.forms || [])[0] || {};
+      info.types = [forme.type1, forme.type2].filter((t) => t && t !== '__undef__');
+      const r = forme.resources || {};
+      const femelle = d.gender === 2 && r.hasFemale;
+      for (const nom of [d.shiny && femelle && r.iconShinyF, femelle && r.iconF, d.shiny && r.iconShiny, r.icon, '000']) {
+        if (!nom) continue;
+        const url = `/jeu/graphics/pokedex/pokeicon/${nom}.png`;
+        if (await imageExiste(url)) { info.icone = url; break; }
+      }
+      const noms = await lireTexte(100000);
+      if (noms && noms[json.id]) info.nom = noms[json.id];
+    }
+    redessinerPlus();
+  });
+  return info;
+}
+const especeEntree = (e) => infoEspece(pk(e));
+
+const FICHIERS_TEXTE = { moves: 100006, items: 100012, abilities: 100004, natures: 100008, types: 100003 };
+const nomsDonnees = new Map();
+function nomDonnee(type, symbole) {
+  if (!symbole) return '';
+  const cle = type + '|' + symbole;
+  if (nomsDonnees.has(cle)) return nomsDonnees.get(cle).nom;
+  const info = { nom: joli(symbole), icone: null };
+  nomsDonnees.set(cle, info);
+  if (symboleOk(symbole)) {
+    lireJson(`Data/Studio/${type}/${symbole}.json`).then(async (json) => {
+      if (!json) return;
+      const ligne = type === 'abilities' || type === 'types' ? json.textId : json.id;
+      const noms = await lireTexte(FICHIERS_TEXTE[type]);
+      if (noms && noms[ligne]) info.nom = noms[ligne];
+      if (type === 'items' && json.icon) info.icone = `/jeu/graphics/icons/${json.icon}.png`;
+      redessinerPlus();
+    });
+  }
+  return info.nom;
+}
+const iconeDonnee = (type, s) => (nomsDonnees.get(type + '|' + s) || {}).icone;
+
+let redessin = null;
+function redessinerPlus() {
+  if (!redessin) redessin = setTimeout(() => { redessin = null; dessiner(); if ($('voile-officiel').classList.contains('visible')) dessinerOfficiel(); }, 40);
+}
+
+const nomAffiche = (e) => pk(e).name || especeEntree(e).nom;
+function correspond(e) {
+  if (!etat.recherche) return true;
+  const d = pk(e);
+  const texte = [d.name, d.id, especeEntree(e).nom, d.ot, origine(e)].join(' ').toLowerCase();
+  return etat.recherche.split(/\s+/).every((mot) => texte.includes(mot));
+}
+
+// --- Affichage commun -------------------------------------------------------------------------------------------
+function icone(info, classe, estompe) {
+  const el = document.createElement('div');
+  if (info.icone) { el.className = 'icone ' + (classe || ''); el.style.backgroundImage = `url("${info.icone}")`; }
+  else { el.className = 'lettres ' + (classe || ''); el.textContent = info.nom.slice(0, 2).toUpperCase(); }
+  if (estompe) el.style.opacity = '.35';
+  return el;
+}
+
+function caseEntree(entree) {
+  const el = document.createElement('div');
+  el.className = 'case' + (entree ? '' : ' vide');
+  if (!entree) return el;
+  const info = especeEntree(entree);
+  if (info.connue === false) el.classList.add('inconnu');
+  if (!correspond(entree)) el.classList.add('estompe');
+  el.appendChild(icone(info));
+  const d = pk(entree);
+  el.insertAdjacentHTML('beforeend', `<span class="niv">N.${Number(d.level) || '?'}</span>${d.shiny ? '<span class="marque shiny">★</span>' : ''}`);
+  if (d.obscur) { el.classList.add('obscur'); el.insertAdjacentHTML('beforeend', '<span class="marque obscur" title="Pokémon Obscur">◆</span>'); }
+  el.title = nomAffiche(entree) + (d.obscur ? ' (Obscur)' : d.purifie ? ' (purifié)' : '');
+  return el;
+}
+
+let glisse = null;   // { cote, boite?, index }
+function rendreGlissable(el, source) {
+  if (etat.verrou) return;
+  el.draggable = true;
+  el.ondragstart = (ev) => { glisse = source; ev.dataTransfer.effectAllowed = 'move'; ev.dataTransfer.setData('text/plain', 'pokemon'); };
+  el.ondragend = () => { glisse = null; };
+}
+function rendreCible(el, deposer) {
+  el.ondragover = (ev) => { if (glisse) { ev.preventDefault(); el.classList.add('survol'); } };
+  el.ondragleave = () => el.classList.remove('survol');
+  el.ondrop = (ev) => { ev.preventDefault(); ev.stopPropagation(); el.classList.remove('survol'); if (!glisse) return; const s = glisse; glisse = null; deposer(s); };
+}
+
+function dessiner() {
+  const ok = !!etat.banque;
+  $('stats').textContent = ok ? `${total()} Pokémon dans la Banque` : '';
+  $('etat').textContent = etat.verrou ? 'Lecture seule' : etat.modifie ? 'Changements non enregistrés' : ok ? 'Enregistré' : '';
+  $('etat').className = 'etat' + (etat.modifie ? ' modifie' : '');
+  $('enregistrer').disabled = !ok || !etat.modifie || etat.verrou || etat.horsLigne;
+  $('annuler').disabled = !etat.historique.length || etat.verrou;
+  const choisiBanque = ok && etat.choix && etat.choix.cote === 'banque' && boiteActuelle().pokemon[etat.choix.index];
+  $('relacher').disabled = !choisiBanque || etat.verrou || !!(choisiBanque && choisiBanque.attente);
+  $('exporter').disabled = !choisiBanque || !!(choisiBanque && choisiBanque.attente);
+  $('importer').disabled = !ok || etat.verrou;
+  $('officiel').disabled = !ok || etat.verrou;
+  $('trier').disabled = !ok || etat.verrou;
+  document.title = (etat.modifie ? '• ' : '') + 'Banque Pokémon';
+  $('nav-boites').classList.toggle('actif', etat.vue === 'boites');
+  $('nav-dex').classList.toggle('actif', etat.vue === 'dex');
+  $('nav-cadeaux').classList.toggle('actif', etat.vue === 'cadeaux');
+  $('vue-boites').classList.toggle('active', etat.vue === 'boites');
+  $('vue-dex').classList.toggle('active', etat.vue === 'dex');
+  $('vue-cadeaux').classList.toggle('active', etat.vue === 'cadeaux');
+  if (!ok) return;
+  if (etat.vue === 'boites') { dessinerJeu(); dessinerBanque(); dessinerFiche($('fiche'), entreeChoisie()); }
+  else if (etat.vue === 'cadeaux') dessinerCadeaux();
+  else dessinerDex();
+}
+
+// --- Panneau du jeu ---------------------------------------------------------------------------------------------
+function dessinerJeu() {
+  const choix = $('choix-jeu');
+  choix.innerHTML = '';
+  etat.jeux.forEach((j) => { const o = document.createElement('option'); o.value = j.cle; o.textContent = nomJeu(j); choix.appendChild(o); });
+  if (!etat.jeux.length) { const o = document.createElement('option'); o.textContent = 'Aucune partie'; choix.appendChild(o); }
+  choix.value = etat.jeu || '';
+  choix.disabled = !etat.jeux.length;
+  const corps = $('jeu-corps');
+  corps.innerHTML = '';
+  const j = jeuActuel();
+  if (!j) {
+    $('jeu-titre').textContent = '';
+    corps.innerHTML = '<div class="vide-jeu">Aucune partie pour le moment.<br>Sauvegarde une partie d\'un jeu qui a le plugin « banque » : son équipe et son PC apparaîtront ici.</div>';
+    return;
+  }
+  const titre = etat.vueJeu < 0 ? 'Équipe' : (j.boites[etat.vueJeu] || {}).name || '';
+  $('jeu-titre').innerHTML = '<span></span><small></small>';
+  $('jeu-titre').firstChild.textContent = titre;
+  $('jeu-titre').lastChild.textContent = j.date ? `Copie de la sauvegarde du ${new Date(j.date * 1000).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}` : '';
+  const grille = document.createElement('div');
+  grille.className = 'grille';
+  const dem = demandes();
+  contenuJeu().forEach((entree, i) => {
+    const el = caseEntree(entree);
+    if (entree) {
+      const parti = dem.has(j.cle + '|' + entree.uid);
+      if (parti) { el.classList.add('parti'); el.insertAdjacentHTML('beforeend', '<span class="badge">→</span>'); }
+      if (entree.oeuf) el.classList.add('parti');
+      if (!parti && !entree.oeuf) rendreGlissable(el, { cote: 'jeu', index: i });
+      el.onclick = () => { etat.choix = { cote: 'jeu', index: i }; dessiner(); };
+      if (etat.choix && etat.choix.cote === 'jeu' && etat.choix.index === i) el.classList.add('choisie');
+    }
+    rendreCible(el, deposerVersJeu);
+    grille.appendChild(el);
+  });
+  corps.appendChild(grille);
+  const envois = envoisJeu();
+  const file = document.createElement('div');
+  file.className = 'file';
+  file.innerHTML = `<h5>Arrivées au prochain lancement de cette partie (${envois.length})</h5>`;
+  const g = document.createElement('div');
+  g.className = 'grille';
+  envois.forEach((envoi, i) => {
+    const el = caseEntree(envoi.entree);
+    if (etat.choix && etat.choix.cote === 'envoi' && etat.choix.index === i) el.classList.add('choisie');
+    el.onclick = () => { etat.choix = { cote: 'envoi', index: i }; dessiner(); };
+    rendreGlissable(el, { cote: 'envoi', index: i });
+    g.appendChild(el);
+  });
+  if (!envois.length) g.innerHTML = '<div class="note" style="grid-column:1/-1;max-width:none">Glisse ici un Pokémon de la Banque pour l\'envoyer dans cette partie.</div>';
+  rendreCible(file, deposerVersJeu);
+  file.appendChild(g);
+  corps.appendChild(file);
+  corps.insertAdjacentHTML('beforeend', '<div class="note">Le PC affiché est celui de la dernière sauvegarde. Les transferts sont faits par le jeu au prochain chargement de la partie, ou quand tu ouvres la Banque dans le jeu.</div>');
+}
+
+// Banque -> partie
+function deposerVersJeu(source) {
+  const j = jeuActuel();
+  if (!j || source.cote !== 'banque') return;
+  const entree = etat.banque.boxes[source.boite].pokemon[source.index];
+  if (!entree) return;
+  if (entree.attente) {
+    if (entree.attente.cle === j.cle) {
+      // il n'a pas encore quitté cette partie : on annule la demande
+      return modifier(() => { etat.banque.boxes[source.boite].pokemon[source.index] = null; etat.choix = null; });
+    }
+    return toast('Ce Pokémon n\'a pas encore quitté sa partie');
+  }
+  if (entree.origine && entree.origine.officiel && entree.origine.jeu === j.jeu) return toast('Un Pokémon venu d\'un jeu officiel ne peut pas y retourner');
+  modifier(() => {
+    if (!Array.isArray(etat.banque.envois[j.cle])) etat.banque.envois[j.cle] = [];
+    etat.banque.envois[j.cle].push({ id: nouvelId(), entree });
+    etat.banque.boxes[source.boite].pokemon[source.index] = null;
+    etat.choix = { cote: 'envoi', index: etat.banque.envois[j.cle].length - 1 };
+  });
+}
+
+// --- Panneau de la Banque ---------------------------------------------------------------------------------------
+function dessinerBanque() {
+  const boite = boiteActuelle();
+  if (!$('banque-titre').querySelector('input')) {
+    $('banque-titre').innerHTML = '<span></span><small></small>';
+    $('banque-titre').firstChild.textContent = boite.name;
+    $('banque-titre').lastChild.textContent = `${boite.pokemon.filter(Boolean).length} / ${TAILLE} · boîte ${etat.boite + 1} sur ${BOITES}`;
+  }
+  const grille = $('banque-grille');
+  grille.innerHTML = '';
+  boite.pokemon.forEach((entree, i) => {
+    const el = caseEntree(entree);
+    if (entree) {
+      if (entree.attente) { el.classList.add('attente'); el.insertAdjacentHTML('beforeend', '<span class="badge">…</span>'); }
+      if (etat.choix && etat.choix.cote === 'banque' && etat.choix.index === i) el.classList.add('choisie');
+      rendreGlissable(el, { cote: 'banque', boite: etat.boite, index: i });
+    }
+    el.onclick = () => { etat.choix = entree ? { cote: 'banque', index: i } : null; dessiner(); };
+    rendreCible(el, (source) => deposerVersBanque(source, etat.boite, i));
+    grille.appendChild(el);
+  });
+}
+
+// Vers une case de la Banque (depuis la Banque, une partie ou la file d'envoi)
+function deposerVersBanque(source, boite, index) {
+  const cible = etat.banque.boxes[boite].pokemon;
+  if (source.cote === 'banque') {
+    if (source.boite === boite && source.index === index) return;
+    return modifier(() => {
+      const src = etat.banque.boxes[source.boite].pokemon;
+      [cible[index], src[source.index]] = [src[source.index], cible[index]];
+      etat.choix = boite === etat.boite ? { cote: 'banque', index } : null;
+    });
+  }
+  if (cible[index]) return toast('Dépose-le sur une case vide');
+  if (source.cote === 'envoi') {
+    const envois = envoisJeu();
+    const envoi = envois[source.index];
+    if (!envoi) return;
+    return modifier(() => {
+      cible[index] = envoi.entree;
+      envois.splice(source.index, 1);
+      if (!envois.length) delete etat.banque.envois[etat.jeu];
+      etat.choix = boite === etat.boite ? { cote: 'banque', index } : null;
+    });
+  }
+  // partie -> Banque : demande de transfert
+  const j = jeuActuel();
+  const entree = contenuJeu()[source.index];
+  if (!j || !entree) return;
+  if (entree.oeuf) return toast('Les œufs restent dans la partie');
+  if (!entree.uid) return toast('Sauvegarde la partie une fois de plus pour pouvoir transférer ce Pokémon');
+  const dem = demandes();
+  if (etat.vueJeu < 0 && j.equipe.filter((e) => e && !e.oeuf && !dem.has(j.cle + '|' + e.uid) && e.uid !== entree.uid).length === 0) return toast('Il faut garder un Pokémon dans l\'équipe');
+  modifier(() => {
+    const copie = JSON.parse(JSON.stringify(entree));
+    delete copie.uid;
+    copie.attente = { cle: j.cle, id: nouvelId(), uid: entree.uid, jeu_nom: `${j.jeu_nom || j.jeu} (${j.sauvegarde || ''})` };
+    cible[index] = copie;
+    etat.choix = boite === etat.boite ? { cote: 'banque', index } : null;
+  });
+}
+
+function entreeChoisie() {
+  if (!etat.choix || !etat.banque) return null;
+  if (etat.choix.cote === 'banque') { const e = boiteActuelle().pokemon[etat.choix.index]; return e ? { entree: e, cote: 'banque' } : null; }
+  if (etat.choix.cote === 'jeu') { const e = contenuJeu()[etat.choix.index]; return e ? { entree: e, cote: 'jeu' } : null; }
+  const envoi = envoisJeu()[etat.choix.index];
+  return envoi ? { entree: envoi.entree, cote: 'envoi' } : null;
+}
+
+// --- Fiche d'un Pokémon -----------------------------------------------------------------------------------------
+function dessinerFiche(fiche, choisi) {
+  fiche.innerHTML = '';
+  if (!choisi) { fiche.innerHTML = '<p class="rien">Choisis un Pokémon pour voir sa fiche.</p>'; return; }
+  const { entree, cote } = choisi;
+  const d = pk(entree);
+  const info = especeEntree(entree);
+  const haut = document.createElement('div');
+  haut.className = 'grand';
+  haut.appendChild(icone(info));
+  const bloc = document.createElement('div');
+  const genre = d.gender === 1 ? '<span class="genre-m">♂</span>' : d.gender === 2 ? '<span class="genre-f">♀</span>' : '';
+  bloc.innerHTML = `<h3></h3><div class="espece"></div><div>N. ${Number(d.level) || '?'} ${genre} ${d.shiny ? '<span style="color:#e0a000">★ chromatique</span>' : ''}</div>`;
+  bloc.querySelector('h3').textContent = nomAffiche(entree);
+  bloc.querySelector('.espece').textContent = (info.id < 9999 ? `n° ${String(info.id).padStart(4, '0')} · ` : '') + info.nom + (d.form ? ` (forme ${d.form})` : '');
+  haut.appendChild(bloc);
+  fiche.appendChild(haut);
+  const encart = (classe, texte, bouton) => {
+    const el = document.createElement('div');
+    el.className = 'encart ' + classe;
+    el.textContent = texte;
+    if (bouton) { const b = document.createElement('button'); b.className = 'btn'; b.style.marginTop = '6px'; b.textContent = bouton.texte; b.onclick = bouton.action; el.appendChild(document.createElement('br')); el.appendChild(b); }
+    fiche.appendChild(el);
+  };
+  if (entree.attente) encart('', `En route depuis ${entree.attente.jeu_nom} : il arrivera dans la Banque au prochain lancement de cette partie.`, etat.verrou ? null : { texte: 'Annuler le transfert', action: () => modifier(() => { boiteActuelle().pokemon[etat.choix.index] = null; etat.choix = null; }) });
+  if (cote === 'envoi') encart('info', 'Envoyé dans cette partie : il arrivera dans son PC au prochain lancement.', etat.verrou ? null : { texte: 'Annuler l\'envoi', action: annulerEnvoi });
+  if (cote === 'jeu' && demandes().has(etat.jeu + '|' + entree.uid)) encart('', 'Transfert vers la Banque demandé.');
+  if (info.connue === false) encart('erreur', 'Espèce inconnue dans ce projet : ce Pokémon ne pourra aller que dans un jeu qui la connaît.');
+  if (d.obscur) {
+    const o = d.obscur;
+    const jauge = Number.isInteger(o.jauge) ? (o.max ? `${o.jauge} / ${o.max}` : `${o.jauge}`) : '?';
+    const capacites = (o.moves || []).map((m) => nomDonnee('moves', m)).join(', ');
+    encart('obscur', `Pokémon Obscur : cœur fermé (jauge ${jauge})${capacites ? ` · capacités Obscures : ${capacites}` : ''}. Il ne peut aller que dans un jeu qui gère les Pokémon Obscurs.`);
+  } else if (d.purifie) {
+    encart('obscur', 'Ancien Pokémon Obscur, purifié.');
+  }
+  const particularites = [];
+  if (d.rang) particularites.push({ baron: 'Pokémon Baron', monarch: 'Pokémon Monarque', dominant: 'Pokémon Dominant' }[d.rang] || d.rang);
+  if (d.gigamax) particularites.push('Facteur Gigamax');
+  if (Number.isInteger(d.niveau_dynamax)) particularites.push(`Niveau Dynamax ${d.niveau_dynamax}`);
+  if (d.tera) particularites.push(`Type Téra : ${d.tera === 'stellar' ? 'Stellaire' : nomDonnee('types', d.tera)}`);
+  if (particularites.length) encart('info', particularites.join(' · '));
+  const infos = document.createElement('dl');
+  infos.className = 'infos';
+  const ajouter = (titre, valeur, image) => {
+    if (valeur === undefined || valeur === null || valeur === '') return;
+    const dt = document.createElement('dt');
+    dt.textContent = titre;
+    const dd = document.createElement('dd');
+    if (image) { const img = document.createElement('img'); img.src = image; img.onerror = () => img.remove(); dd.appendChild(img); }
+    dd.appendChild(document.createTextNode(valeur));
+    infos.append(dt, dd);
+  };
+  ajouter('Origine', origine(entree) + (entree.origine && entree.origine.officiel ? ' (jeu officiel)' : ''));
+  const r = entree.rencontre;
+  if (r && typeof r === 'object') {
+    const morceaux = [];
+    if (r.lieu) morceaux.push(r.lieu);
+    if (Number.isInteger(r.niveau)) morceaux.push(r.niveau === 0 ? 'né d\'un œuf' : `N. ${r.niveau}`);
+    if (Number.isInteger(r.date) && r.date > 0) morceaux.push(new Date(r.date * 1000).toLocaleDateString('fr-FR'));
+    ajouter('Rencontre', morceaux.join(' · '));
+  }
+  ajouter('Nature', nomDonnee('natures', d.nature));
+  ajouter('Talent', nomDonnee('abilities', d.ability));
+  ajouter('Objet', d.item ? nomDonnee('items', d.item) : 'Aucun', d.item && iconeDonnee('items', d.item));
+  ajouter('Ball', d.ball && nomDonnee('items', d.ball), d.ball && iconeDonnee('items', d.ball));
+  ajouter('Dresseur', d.ot ? `${d.ot} · ID ${String((Number(d.tid) || 0) % 100000).padStart(5, '0')}` : '');
+  ajouter('Bonheur', d.loyalty !== undefined ? `${d.loyalty} / 255` : '');
+  if (cote === 'banque' && entree.date && !entree.attente) ajouter('Déposé le', new Date(entree.date * 1000).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }));
+  fiche.appendChild(infos);
+  const noms = ['PV', 'Attaque', 'Défense', 'Vitesse', 'Atq. Spé.', 'Déf. Spé.'];
+  const jauges = (titre, valeurs, max, totalMax) => {
+    if (!Array.isArray(valeurs)) return;
+    const h = document.createElement('h4');
+    const somme = valeurs.reduce((a, b) => a + (Number(b) || 0), 0);
+    h.textContent = totalMax ? `${titre} · ${somme} / ${totalMax}` : titre;
+    fiche.appendChild(h);
+    valeurs.forEach((v, i) => {
+      const l = document.createElement('div');
+      l.className = 'stat';
+      l.innerHTML = `<span>${noms[i] || ''}</span><div class="jauge"><i style="width:${Math.min(100, (100 * (Number(v) || 0)) / max)}%"></i></div><span>${Number(v) || 0}</span>`;
+      fiche.appendChild(l);
+    });
+  };
+  jauges('IV', d.ivs, 31);
+  jauges('EV', d.evs, 252, 510);
+  const h = document.createElement('h4');
+  h.textContent = 'Attaques';
+  fiche.appendChild(h);
+  const attaques = document.createElement('div');
+  attaques.className = 'attaques';
+  (Array.isArray(d.moves) ? d.moves : []).forEach((m) => {
+    const l = document.createElement('div');
+    l.className = 'attaque';
+    const nom = document.createElement('span');
+    nom.textContent = nomDonnee('moves', m && m.id);
+    const pp = document.createElement('span');
+    pp.textContent = m && Number.isInteger(m.pp) ? `PP ${m.pp}` : '';
+    l.append(nom, pp);
+    attaques.appendChild(l);
+  });
+  if (!attaques.children.length) attaques.innerHTML = '<span style="color:var(--doux)">Aucune</span>';
+  fiche.appendChild(attaques);
+}
+
+function annulerEnvoi() {
+  const envois = envoisJeu();
+  const envoi = envois[etat.choix.index];
+  if (!envoi) return;
+  const place = placeLibre(etat.boite);
+  if (!place) return toast('La Banque est pleine');
+  modifier(() => {
+    etat.banque.boxes[place[0]].pokemon[place[1]] = envoi.entree;
+    envois.splice(etat.choix.index, 1);
+    if (!envois.length) delete etat.banque.envois[etat.jeu];
+    etat.boite = place[0];
+    etat.choix = { cote: 'banque', index: place[1] };
+  });
+}
+
+// --- Pokédex global ---------------------------------------------------------------------------------------------
+let national = null;   // [{ id: db_symbol, form, num }]
+async function chargerNational() {
+  if (national) return national;
+  const json = await lireJson('Data/Studio/dex/national.json');
+  const liste = json && Array.isArray(json.creatures) ? json.creatures : [];
+  const decalage = liste[0] && liste[0].dbSymbol === 'missingno' ? 0 : 1;
+  national = liste.map((c, i) => ({ id: c.dbSymbol, form: c.form || 0, num: i + decalage })).filter((c) => c.id && c.id !== 'missingno');
+  return national;
+}
+
+// Registre global : espèces dans la Banque, déjà passées par la Banque, capturées ou vues dans les parties
+function registre() {
+  const r = new Map();
+  const ligne = (id) => { if (!r.has(id)) r.set(id, { banque: 0, passe: false, captures: [], vus: [] }); return r.get(id); };
+  etat.banque.boxes.forEach((b) => b.pokemon.forEach((e) => { if (e && !e.attente) ligne(pk(e).id).banque++; }));
+  Object.keys(etat.banque.dex).forEach((id) => { ligne(id).passe = true; });
+  etat.jeux.forEach((j) => {
+    const nom = `${j.jeu_nom || j.jeu} (${j.sauvegarde || ''})`;
+    j.dex.captures.forEach((id) => ligne(id).captures.push(nom));
+    j.dex.vus.forEach((id) => ligne(id).vus.push(nom));
+  });
+  return r;
+}
+const enregistre = (l) => !!l && (l.banque > 0 || l.passe || l.captures.length > 0);
+
+async function dessinerDex() {
+  const liste = await chargerNational();
+  const reg = registre();
+  const connus = new Set(liste.map((c) => c.id));
+  const extra = [...reg.keys()].filter((id) => !connus.has(id) && enregistre(reg.get(id))).map((id) => ({ id, form: 0, num: 9999 }));
+  const toutes = liste.concat(extra);
+  const nbEnr = liste.filter((c) => enregistre(reg.get(c.id))).length;
+  $('dex-compte').textContent = `Enregistrés : ${nbEnr} / ${liste.length}`;
+  $('dex-jauge').style.width = `${liste.length ? (100 * nbEnr) / liste.length : 0}%`;
+  document.querySelectorAll('.filtres button').forEach((b) => b.classList.toggle('actif', b.dataset.filtre === etat.dexFiltre));
+  // nom : celui de la fiche de l'espèce (l'ordre du Pokédex du projet n'est pas forcément celui des numéros d'espèce)
+  const nomEspece = (c) => infoEspece({ id: c.id, form: c.form }).nom;
+  const filtrees = toutes.filter((c) => {
+    const ok = enregistre(reg.get(c.id));
+    if (etat.dexFiltre === 'enregistres' && !ok) return false;
+    if (etat.dexFiltre === 'manquants' && ok) return false;
+    if (etat.recherche) {
+      const l = reg.get(c.id);
+      const vu = ok || (l && l.vus.length > 0);
+      const texte = `${c.id} ${vu ? nomEspece(c) : ''} ${c.num}`.toLowerCase();
+      if (!etat.recherche.split(/\s+/).every((m) => texte.includes(m))) return false;
+    }
+    return true;
+  });
+  const grille = $('dex-grille');
+  grille.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  filtrees.forEach((c) => {
+    const l = reg.get(c.id);
+    const ok = enregistre(l);
+    const vu = ok || (l && l.vus.length > 0);
+    const carte = document.createElement('div');
+    carte.className = 'carte' + (ok ? '' : ' manquant') + (etat.dexChoix === c.id ? ' choisie' : '');
+    if (vu) carte.appendChild(icone(infoEspece({ id: c.id, form: c.form }), '', !ok));
+    else { const rond = document.createElement('div'); rond.className = 'rond'; rond.textContent = '?'; carte.appendChild(rond); }
+    carte.insertAdjacentHTML('beforeend', `<div class="num">${c.num < 9999 ? String(c.num).padStart(4, '0') : '----'}</div><div class="nom"></div>${ok ? '<span class="coche">✓</span>' : ''}${l && l.banque ? `<span class="nb">×${l.banque}</span>` : ''}`);
+    carte.querySelector('.nom').textContent = vu ? nomEspece(c) : '???';
+    carte.onclick = () => { etat.dexChoix = c.id; dessinerDex(); };
+    frag.appendChild(carte);
+  });
+  grille.appendChild(frag);
+  if (!filtrees.length) grille.innerHTML = '<p class="note" style="grid-column:1/-1">Aucune espèce.</p>';
+  dessinerFicheDex(reg, toutes.find((c) => c.id === etat.dexChoix), nomEspece);
+}
+
+function dessinerFicheDex(reg, c, nomEspece) {
+  const fiche = $('dex-fiche');
+  fiche.innerHTML = '';
+  if (!c) { fiche.innerHTML = '<p class="rien">Choisis une espèce.</p>'; return; }
+  const l = reg.get(c.id) || { banque: 0, passe: false, captures: [], vus: [] };
+  const ok = enregistre(l);
+  const vu = ok || l.vus.length > 0;
+  const info = infoEspece({ id: c.id, form: c.form });
+  const haut = document.createElement('div');
+  haut.className = 'grand';
+  haut.appendChild(vu ? icone(info, '', !ok) : Object.assign(document.createElement('div'), { className: 'lettres', textContent: '?' }));
+  const bloc = document.createElement('div');
+  bloc.innerHTML = '<h3></h3><div class="espece"></div><div class="types"></div>';
+  bloc.querySelector('h3').textContent = vu ? nomEspece(c) : '???';
+  bloc.querySelector('.espece').textContent = c.num < 9999 ? `n° ${String(c.num).padStart(4, '0')}` : 'Hors du Pokédex de ce projet';
+  if (vu) info.types.forEach((t) => { const s = document.createElement('span'); s.className = 'tag'; s.textContent = nomDonnee('types', t); bloc.querySelector('.types').appendChild(s); });
+  haut.appendChild(bloc);
+  fiche.appendChild(haut);
+  const titre = (t) => { const h = document.createElement('h4'); h.textContent = t; fiche.appendChild(h); };
+  titre('Banque');
+  const p = document.createElement('div');
+  p.style.fontSize = '13px';
+  p.textContent = l.banque ? `${l.banque} dans la Banque` : l.passe ? 'Déjà passé par la Banque' : 'Jamais déposé dans la Banque';
+  fiche.appendChild(p);
+  if (l.banque) {
+    const liens = document.createElement('div');
+    liens.className = 'liens';
+    liens.style.marginTop = '6px';
+    etat.banque.boxes.forEach((b, bi) => b.pokemon.forEach((e, i) => {
+      if (!e || e.attente || pk(e).id !== c.id) return;
+      const bt = document.createElement('button');
+      bt.textContent = `${nomAffiche(e)} · N.${pk(e).level} — ${b.name}`;
+      bt.onclick = () => { etat.vue = 'boites'; etat.boite = bi; etat.choix = { cote: 'banque', index: i }; dessiner(); };
+      liens.appendChild(bt);
+    }));
+    fiche.appendChild(liens);
+  }
+  titre('Capturé dans');
+  const cap = document.createElement('div');
+  if (l.captures.length) [...new Set(l.captures)].forEach((n) => { const s = document.createElement('span'); s.className = 'tag'; s.textContent = n; cap.appendChild(s); });
+  else cap.innerHTML = '<span style="color:var(--doux);font-size:13px">Aucune partie</span>';
+  fiche.appendChild(cap);
+  const vusSeul = [...new Set(l.vus)].filter((n) => !l.captures.includes(n));
+  if (vusSeul.length) {
+    titre('Vu dans');
+    const v = document.createElement('div');
+    vusSeul.forEach((n) => { const s = document.createElement('span'); s.className = 'tag'; s.textContent = n; v.appendChild(s); });
+    fiche.appendChild(v);
+  }
+}
+
+// --- Bandeau, messages ------------------------------------------------------------------------------------------
+function bandeau(type, texte, bouton) {
+  const el = $('bandeau');
+  el.className = 'visible ' + type;
+  el.innerHTML = '';
+  const span = document.createElement('span');
+  span.textContent = texte;
+  el.appendChild(span);
+  if (bouton) { const b = document.createElement('button'); b.className = 'btn'; b.textContent = bouton.texte; b.onclick = bouton.action; el.appendChild(b); }
+}
+function majBandeau() {
+  if (etat.horsLigne) return;
+  if (etat.verrou) bandeau('alerte', 'Un jeu a la Banque ouverte : lecture seule. Quitte la Banque dans le jeu pour ranger ici.');
+  else $('bandeau').className = '';
+}
+let minuteurToast = null;
+function toast(texte) {
+  const el = $('toast');
+  el.textContent = texte;
+  el.classList.add('visible');
+  clearTimeout(minuteurToast);
+  minuteurToast = setTimeout(() => el.classList.remove('visible'), 2400);
+}
+function confirmer(texte, libelle = 'Confirmer') {
+  return new Promise((resoudre) => {
+    $('dialogue-texte').textContent = texte;
+    $('dialogue-oui').textContent = libelle;
+    $('voile').classList.add('visible');
+    const fin = (v) => { $('voile').classList.remove('visible'); $('dialogue-oui').onclick = $('dialogue-non').onclick = null; resoudre(v); };
+    $('dialogue-oui').onclick = () => fin(true);
+    $('dialogue-non').onclick = () => fin(false);
+  });
+}
+
+// --- Actions ----------------------------------------------------------------------------------------------------
+async function relacher() {
+  const e = etat.choix && etat.choix.cote === 'banque' && boiteActuelle().pokemon[etat.choix.index];
+  if (!e || etat.verrou || e.attente) return;
+  if (await confirmer(`Relâcher ${nomAffiche(e)} ? Il quittera la Banque (Annuler reste possible tant que la Banque n'est pas enregistrée).`, 'Relâcher')) {
+    modifier(() => { boiteActuelle().pokemon[etat.choix.index] = null; etat.choix = null; });
+  }
+}
+function trier() {
+  modifier(() => {
+    const liste = boiteActuelle().pokemon.filter(Boolean);
+    liste.sort((a, b) => especeEntree(a).id - especeEntree(b).id || (pk(a).form || 0) - (pk(b).form || 0) || (Number(pk(b).level) || 0) - (Number(pk(a).level) || 0));
+    while (liste.length < TAILLE) liste.push(null);
+    boiteActuelle().pokemon = liste;
+    etat.choix = null;
+  });
+}
+function exporter() {
+  const e = etat.choix && etat.choix.cote === 'banque' && boiteActuelle().pokemon[etat.choix.index];
+  if (!e || e.attente) return;
+  const lien = document.createElement('a');
+  lien.href = URL.createObjectURL(new Blob([JSON.stringify({ banque_pokemon: FORMAT, entree: e }, null, 2)], { type: 'application/json' }));
+  lien.download = `${nomAffiche(e).replace(/[\\/:*?"<>|]/g, '_')}.json`;
+  lien.click();
+  setTimeout(() => URL.revokeObjectURL(lien.href), 1000);
+  toast('Copie exportée (le Pokémon reste dans la Banque)');
+}
+const entreeValide = (e) => e && e.pokemon && typeof e.pokemon === 'object' && symboleOk(e.pokemon.id) && Number.isInteger(e.pokemon.level) && !e.attente;
+async function importer(fichiers) {
+  const entrees = [];
+  for (const f of fichiers) {
+    try {
+      const json = JSON.parse(await f.text());
+      const e = json && json.entree ? json.entree : json;
+      if (entreeValide(e)) entrees.push(e); else toast(`${f.name} : ce n'est pas un Pokémon de la Banque`);
+    } catch (err) { toast(`${f.name} : fichier illisible`); }
+  }
+  if (!entrees.length) return;
+  if (!(await confirmer(`Ajouter ${entrees.length} Pokémon à la Banque ?\nUn fichier exporté est une copie : ne l'importe pas deux fois si tu ne veux pas de double.`, 'Ajouter'))) return;
+  let places = 0;
+  modifier(() => {
+    entrees.forEach((e) => {
+      const place = placeLibre(etat.boite);
+      if (!place) return;
+      etat.banque.boxes[place[0]].pokemon[place[1]] = e;
+      etat.banque.dex[e.pokemon.id] = (Number(etat.banque.dex[e.pokemon.id]) || 0) + 1;
+      places++;
+    });
+  });
+  toast(places < entrees.length ? `${places} ajouté(s) : la Banque est pleine` : `${places} Pokémon ajouté(s)`);
+}
+function renommer() {
+  if (!etat.banque || etat.verrou) return;
+  const titre = $('banque-titre');
+  if (titre.querySelector('input')) return;
+  const champ = document.createElement('input');
+  champ.maxLength = 24;
+  champ.value = boiteActuelle().name;
+  titre.innerHTML = '';
+  titre.appendChild(champ);
+  champ.focus();
+  champ.select();
+  let fini = false;
+  const valider = (garder) => {
+    if (fini) return;
+    fini = true;
+    const nom = champ.value.trim().slice(0, 24);
+    titre.innerHTML = '';
+    if (garder && nom && nom !== boiteActuelle().name) modifier(() => { boiteActuelle().name = nom; }); else dessiner();
+  };
+  champ.onkeydown = (ev) => { ev.stopPropagation(); if (ev.key === 'Enter') valider(true); if (ev.key === 'Escape') valider(false); };
+  champ.onblur = () => valider(true);
+}
+function changerBoite(delta) { etat.boite = (etat.boite + delta + BOITES) % BOITES; if (etat.choix && etat.choix.cote === 'banque') etat.choix = null; dessiner(); }
+function changerVueJeu(delta) {
+  const j = jeuActuel();
+  if (!j) return;
+  const vues = [-1, ...j.boites.map((_, i) => i)];
+  etat.vueJeu = vues[(vues.indexOf(etat.vueJeu) + delta + vues.length) % vues.length];
+  if (etat.choix && etat.choix.cote === 'jeu') etat.choix = null;
+  dessiner();
+}
+function apercuBoites() {
+  const liste = $('apercu-liste');
+  liste.innerHTML = '';
+  etat.banque.boxes.forEach((b, i) => {
+    const el = document.createElement('div');
+    el.className = 'mini-boite' + (i === etat.boite ? ' actif' : '');
+    el.innerHTML = `<div class="points">${b.pokemon.map((e) => `<i class="${e ? (e.attente ? 'attente' : 'plein') : ''}"></i>`).join('')}</div><div></div>`;
+    el.lastChild.textContent = `${b.name} (${b.pokemon.filter(Boolean).length})`;
+    el.onclick = () => { etat.boite = i; etat.choix = null; $('voile-boites').classList.remove('visible'); dessiner(); };
+    liste.appendChild(el);
+  });
+  $('voile-boites').classList.add('visible');
+}
+
+// --- Transfert depuis un jeu officiel (Gen 1 à 3, voir officiel.js) ----------------------------------------------
+const officiel = { sauvegarde: null, index: null, langue: 'fr', ivs: 'officiel', coches: new Set(), resultats: [] };
+
+async function ouvrirOfficiel(fichier) {
+  if (typeof Officiel === 'undefined') return toast('officiel.js est introuvable (dossier tools/banque)');
+  if (!officiel.index) {
+    officiel.index = await fetch('/outils/index_officiel.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (!officiel.index) return toast('index_officiel.json est introuvable : lance tools/banque/generer_index_officiel.py');
+  }
+  const octets = new Uint8Array(await fichier.arrayBuffer());
+  const sauvegarde = Officiel.detecter(octets);
+  if (!sauvegarde) {
+    return confirmer(`${fichier.name} n'est pas une sauvegarde reconnue.\nSont acceptées les sauvegardes européennes et américaines de Rouge, Bleu, Jaune, Or, Argent, Cristal, Rubis, Saphir, Émeraude, Rouge Feu, Vert Feuille, Diamant, Perle, Platine, Or HeartGold, Argent SoulSilver, Noir, Blanc, Noir 2 et Blanc 2 (fichiers .sav ou .dsv des émulateurs), de Colosseum et XD (fichier .gci de Dolphin ou carte mémoire .raw), de X, Y, Rubis Oméga, Saphir Alpha, Soleil, Lune, Ultra-Soleil et Ultra-Lune (fichier « main » de Citra, Checkpoint ou JKSM), et d'Épée, Bouclier, Diamant Étincelant, Perle Scintillante, Légendes Arceus, Écarlate, Violet et Légendes Z-A (fichier « main » de la Switch, sauvegardé avec JKSV ou Checkpoint, ou d'un émulateur).`, 'OK');
+  }
+  sauvegarde.fichier = fichier.name;
+  officiel.sauvegarde = sauvegarde;
+  officiel.coches = null;
+  convertirOfficiel();
+  $('voile-officiel').classList.add('visible');
+}
+
+function convertirOfficiel() {
+  const s = officiel.sauvegarde;
+  const importes = etat.banque.importes || {};
+  officiel.resultats = s.pokemon.map((brut) => {
+    const r = Officiel.convertir(brut, s, officiel.index, { langue: officiel.langue, ivs: officiel.ivs });
+    if (!r.probleme && r.empreinte && importes[r.empreinte]) r.deja = true;
+    return { brut, ...r };
+  });
+  if (!officiel.coches) officiel.coches = new Set(officiel.resultats.map((r, i) => (!r.probleme && !r.deja ? i : -1)).filter((i) => i >= 0));
+  dessinerOfficiel();
+}
+
+function dessinerOfficiel() {
+  const s = officiel.sauvegarde;
+  const reglages = $('officiel-reglages');
+  reglages.innerHTML = '';
+  const choix = (libelle, valeurs, valeur, changer) => {
+    const l = document.createElement('label');
+    l.textContent = libelle;
+    const sel = document.createElement('select');
+    valeurs.forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); });
+    sel.value = valeur;
+    sel.onchange = () => changer(sel.value);
+    l.appendChild(sel);
+    reglages.appendChild(l);
+  };
+  choix('Jeu', s.choixJeux.map((j) => [j, Officiel.JEUX[j]]), s.jeu, (v) => { s.jeu = v; convertirOfficiel(); });
+  if (s.langues) choix('Langue de la cartouche', [['fr', 'Français / Allemand'], ['en', 'Anglais / Italien / Espagnol']], officiel.langue, (v) => { officiel.langue = v; convertirOfficiel(); });
+  if (s.generation < 3) choix('IV', [['officiel', 'Comme Poké Transfert (3 IV parfaits)'], ['dv', 'Garder les DV (DV × 2 + 1)']], officiel.ivs, (v) => { officiel.ivs = v; officiel.coches = null; convertirOfficiel(); });
+  const info = document.createElement('span');
+  info.style.color = 'var(--doux)';
+  info.textContent = `${s.fichier} · Génération ${s.generation} · Dresseur ${Officiel.dresseur(s, officiel.langue) || '?'} (ID ${String(s.dresseur.tid).padStart(5, '0')})`;
+  reglages.appendChild(info);
+
+  const liste = $('officiel-liste');
+  const defilement = liste.scrollTop;
+  liste.innerHTML = '';
+  const groupes = new Map();
+  officiel.resultats.forEach((r, i) => { const lieu = r.brut.lieu; if (!groupes.has(lieu)) groupes.set(lieu, []); groupes.get(lieu).push([r, i]); });
+  if (!officiel.resultats.length) liste.innerHTML = '<p class="note" style="margin:auto">Aucun Pokémon dans cette sauvegarde.</p>';
+  groupes.forEach((elements, lieu) => {
+    const g = document.createElement('div');
+    g.className = 'groupe';
+    g.innerHTML = '<h5></h5><div class="cartes"></div>';
+    g.firstChild.textContent = lieu;
+    elements.forEach(([r, i]) => {
+      const ligne = document.createElement('label');
+      ligne.className = 'ligne' + (r.probleme ? ' off' : '');
+      const coche = document.createElement('input');
+      coche.type = 'checkbox';
+      coche.disabled = !!r.probleme;
+      coche.checked = officiel.coches.has(i);
+      coche.onchange = () => { coche.checked ? officiel.coches.add(i) : officiel.coches.delete(i); majOfficiel(); };
+      ligne.appendChild(coche);
+      const txt = document.createElement('div');
+      txt.className = 'txt';
+      if (r.entree) {
+        const d = r.entree.pokemon;
+        const info = infoEspece(d);
+        ligne.insertBefore(icone(info), null);
+        txt.innerHTML = '<b></b><span></span>';
+        txt.firstChild.textContent = (d.name || info.nom) + (d.shiny ? ' ★' : '') + (d.obscur ? ' ◆ Obscur' : d.purifie ? ' (purifié)' : '')
+          + (d.rang === 'baron' ? ' · Baron' : d.rang === 'monarch' ? ' · Monarque' : '') + (d.gigamax ? ' · Gigamax' : '');
+        txt.lastChild.textContent = `N. ${d.level} · ${d.name ? info.nom + ' · ' : ''}${r.entree.origine.jeu_nom.replace('Pokémon ', '')}`;
+        if (r.deja) txt.insertAdjacentHTML('beforeend', '<br><em>Déjà transféré dans la Banque</em>');
+      } else {
+        ligne.appendChild(Object.assign(document.createElement('div'), { className: 'lettres', textContent: '?' }));
+        txt.innerHTML = '<b>—</b><em></em>';
+        txt.lastChild.textContent = r.probleme;
+      }
+      ligne.appendChild(txt);
+      g.lastChild.appendChild(ligne);
+    });
+    liste.appendChild(g);
+  });
+  liste.scrollTop = defilement;
+  majOfficiel();
+}
+
+function majOfficiel() {
+  const n = officiel.coches.size;
+  $('officiel-ok').textContent = `Transférer ${n} Pokémon`;
+  $('officiel-ok').disabled = !n || etat.verrou;
+  $('officiel-note').textContent = 'La sauvegarde du jeu n\'est pas modifiée. Un Pokémon transféré ne pourra pas retourner dans un jeu officiel.';
+}
+
+async function transfererOfficiel() {
+  const choisis = [...officiel.coches].map((i) => officiel.resultats[i]).filter((r) => r && r.entree);
+  if (!choisis.length) return;
+  const doubles = choisis.filter((r) => r.deja).length;
+  if (doubles && !(await confirmer(`${doubles} de ces Pokémon ont déjà été transférés. Les transférer encore créera des doubles. Continuer ?`, 'Continuer'))) return;
+  let places = 0;
+  modifier(() => {
+    if (!etat.banque.importes || typeof etat.banque.importes !== 'object') etat.banque.importes = {};
+    choisis.forEach((r) => {
+      const place = placeLibre(etat.boite);
+      if (!place) return;
+      etat.banque.boxes[place[0]].pokemon[place[1]] = JSON.parse(JSON.stringify(r.entree));
+      etat.banque.dex[r.entree.pokemon.id] = (Number(etat.banque.dex[r.entree.pokemon.id]) || 0) + 1;
+      if (r.empreinte) etat.banque.importes[r.empreinte] = Math.floor(Date.now() / 1000);
+      places++;
+    });
+  });
+  $('voile-officiel').classList.remove('visible');
+  await enregistrer();
+  toast(places < choisis.length ? `${places} Pokémon transférés : la Banque est pleine` : `${places} Pokémon transférés dans la Banque`);
+}
+
+// --- Cadeaux Mystère ---------------------------------------------------------------------------------------------
+// Catalogue : Data/configs/plugins/cadeaux_mysteres.json (dans le projet). Chaque cadeau se reçoit une fois par Banque
+// (banque.cadeaux_recus). Les Pokémon vont dans les boîtes de la Banque ; les objets attendent dans
+// banque.objets_cadeaux et se récupèrent dans un jeu avec l'appli Cadeau Mystère du Switch Menu.
+let catalogue = null;
+async function chargerCadeaux(forcer) {
+  if (catalogue && !forcer) return catalogue;
+  let json = null;
+  try { const r = await fetch('/jeu/Data/configs/plugins/cadeaux_mysteres.json', { cache: 'no-store' }); json = r.ok ? await r.json() : null; } catch (e) { json = null; }
+  const liste = json && Array.isArray(json.cadeaux) ? json.cadeaux : [];
+  catalogue = liste.filter((c) => c && typeof c.id === 'string' && c.id).map((c) => ({
+    ...c, titre: String(c.titre || c.id), description: String(c.description || ''), code: String(c.code || '').trim().toUpperCase(),
+    pokemon: (Array.isArray(c.pokemon) ? c.pokemon : []).filter((p) => p && symboleOk(p.id)).slice(0, 30),
+    objets: (Array.isArray(c.objets) ? c.objets : []).filter((o) => o && symboleOk(o.id))
+  }));
+  return catalogue;
+}
+const cadeauxRecus = () => (etat.banque.cadeaux_recus && typeof etat.banque.cadeaux_recus === 'object' && !Array.isArray(etat.banque.cadeaux_recus) ? etat.banque.cadeaux_recus : {});
+const objetsEnAttente = () => (Array.isArray(etat.banque.objets_cadeaux) ? etat.banque.objets_cadeaux : []);
+const jour = () => new Date().toISOString().slice(0, 10);
+function periode(c) {
+  if (c.debut && jour() < c.debut) return 'bientot';
+  if (c.fin && jour() > c.fin) return 'fini';
+  return 'ouvert';
+}
+const dateFr = (d) => (d ? d.split('-').reverse().join('/') : '');
+let codesVus = new Set();   // cadeaux à code révélés pendant cette session
+let cadeauChoisi = null;
+
+function dessinerCadeaux() {
+  const liste = $('cadeaux-liste');
+  liste.innerHTML = '';
+  const recus = cadeauxRecus();
+  const visibles = (catalogue || []).filter((c) => !c.code || recus[c.id] || codesVus.has(c.id));
+  const attente = objetsEnAttente().length;
+  $('cadeaux-note').textContent = attente ? `${attente} cadeau${attente > 1 ? 'x' : ''} d'objets à récupérer dans un jeu (appli Cadeau Mystère)` : '';
+  $('cadeau-code').disabled = $('cadeau-code-ok').disabled = etat.verrou;
+  if (!catalogue || !catalogue.length) liste.innerHTML = '<p class="note">Aucun cadeau pour l\'instant. Les cadeaux se règlent dans Data/configs/plugins/cadeaux_mysteres.json.</p>';
+  else if (!visibles.length) liste.innerHTML = '<p class="note">Aucun cadeau disponible. Tu as un code ? Tape-le en haut.</p>';
+  visibles.forEach((c) => {
+    const el = document.createElement('div');
+    const p = periode(c);
+    el.className = 'cadeau' + (recus[c.id] ? ' recu' : p !== 'ouvert' ? ' ferme' : '') + (cadeauChoisi === c.id ? ' choisi' : '');
+    const quoi = [c.pokemon.length ? `${c.pokemon.length} Pokémon` : '', c.objets.length ? `${c.objets.length} objet${c.objets.length > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ');
+    el.innerHTML = `<div class="boite-cadeau">🎁</div><div class="txt"><b></b><span></span></div><span class="pastille"></span>`;
+    el.querySelector('b').textContent = c.titre;
+    el.querySelector('.txt span').textContent = quoi || 'Vide';
+    el.querySelector('.pastille').textContent = recus[c.id] ? 'Reçu' : p === 'bientot' ? `Dès le ${dateFr(c.debut)}` : p === 'fini' ? 'Terminé' : c.fin ? `Jusqu'au ${dateFr(c.fin)}` : '';
+    el.onclick = () => { cadeauChoisi = c.id; dessinerCadeaux(); };
+    liste.appendChild(el);
+  });
+  if (!visibles.some((c) => c.id === cadeauChoisi)) cadeauChoisi = null;
+  dessinerFicheCadeau((catalogue || []).find((c) => c.id === cadeauChoisi));
+}
+
+function dessinerFicheCadeau(c) {
+  const fiche = $('cadeau-fiche');
+  fiche.innerHTML = '';
+  if (!c) { fiche.innerHTML = '<p class="note" style="padding:14px">Choisis un cadeau pour voir son contenu.</p>'; return; }
+  const corps = document.createElement('div');
+  corps.style.cssText = 'padding:14px;overflow:auto';
+  corps.innerHTML = '<h3 style="margin:0 0 4px"></h3><p class="note desc" style="margin:0 0 10px"></p><div class="contenu-cadeau"></div>';
+  corps.querySelector('h3').textContent = c.titre;
+  corps.querySelector('.desc').textContent = c.description;
+  const contenu = corps.querySelector('.contenu-cadeau');
+  if (c.pokemon.length) contenu.insertAdjacentHTML('beforeend', '<h4>Pokémon (dans la Banque)</h4>');
+  c.pokemon.forEach((p) => {
+    const ligne = document.createElement('div');
+    ligne.className = 'ligne';
+    const info = infoEspece({ id: p.id, form: Number(p.form) || 0, shiny: !!p.shiny, gender: Number(p.gender) || 0 });
+    ligne.appendChild(icone(info));
+    const nom = document.createElement('b');
+    nom.textContent = (p.name || info.nom) + (p.shiny ? ' ★' : '');
+    ligne.appendChild(nom);
+    const det = document.createElement('span');
+    det.textContent = `N.${niveauCadeau(p)}` + (p.item ? ' · ' + nomDonnee('items', p.item) : '');
+    ligne.appendChild(det);
+    if (info.connue === false) ligne.style.opacity = '.5';
+    contenu.appendChild(ligne);
+  });
+  if (c.objets.length) contenu.insertAdjacentHTML('beforeend', '<h4>Objets (à récupérer dans un jeu)</h4>');
+  c.objets.forEach((o) => {
+    const ligne = document.createElement('div');
+    ligne.className = 'ligne';
+    const nom = nomDonnee('items', o.id);
+    const img = iconeDonnee('items', o.id);
+    ligne.innerHTML = img ? `<img src="${img}" alt="">` : '';
+    const b = document.createElement('b');
+    b.textContent = nom;
+    ligne.appendChild(b);
+    ligne.insertAdjacentHTML('beforeend', `<span>x${nombreObjet(o)}</span>`);
+    contenu.appendChild(ligne);
+  });
+  const recu = cadeauxRecus()[c.id];
+  const p = periode(c);
+  const pied = document.createElement('div');
+  pied.style.marginTop = '14px';
+  if (recu) pied.innerHTML = `<div class="encart info">Reçu le ${new Date(recu * 1000).toLocaleDateString('fr-FR')}.</div>`;
+  else if (p !== 'ouvert') pied.innerHTML = `<div class="encart">${p === 'bientot' ? 'Disponible à partir du ' + dateFr(c.debut) : 'Ce cadeau n\'est plus disponible'}.</div>`;
+  else {
+    const bouton = document.createElement('button');
+    bouton.className = 'btn principal';
+    bouton.style.cssText = 'width:100%;background:var(--accent);color:#fff;border-color:var(--accent)';
+    bouton.textContent = 'Recevoir le cadeau';
+    bouton.disabled = etat.verrou || etat.horsLigne;
+    bouton.onclick = () => recevoirCadeau(c);
+    pied.appendChild(bouton);
+    if (c.objets.length) pied.insertAdjacentHTML('beforeend', '<p class="note">Les objets se récupèrent dans un jeu, avec l\'appli Cadeau Mystère du menu.</p>');
+  }
+  corps.appendChild(pied);
+  fiche.appendChild(corps);
+}
+
+const niveauCadeau = (p) => Math.max(1, Math.min(100, Math.floor(Number(p.level)) || 5));
+const nombreObjet = (o) => Math.max(1, Math.min(999, Math.floor(Number(o.nombre)) || 1));
+const nombres6 = (v, max, defaut) => (Array.isArray(v) && v.length === 6 ? v.map((n) => Math.max(0, Math.min(max, Math.floor(Number(n)) || 0))) : Array.from({ length: 6 }, defaut));
+
+function entreeCadeau(c, p) {
+  const maintenant = Math.floor(Date.now() / 1000);
+  const jeuNom = String(c.origine || 'Cadeau Mystère').slice(0, 40);
+  const niveau = niveauCadeau(p);
+  const d = {
+    id: p.id, form: Math.max(0, Math.min(99, Math.floor(Number(p.form)) || 0)), level: niveau, shiny: !!p.shiny,
+    gender: [1, 2].includes(Number(p.gender)) ? Number(p.gender) : 0,
+    name: typeof p.name === 'string' ? p.name.slice(0, 12) : '', ot: String(p.ot || 'Cadeau').slice(0, 12),
+    tid: Math.max(0, Math.min(999999, Math.floor(Number(p.tid)) || 0)),
+    ball: symboleOk(p.ball) ? p.ball : 'cherish_ball',
+    ivs: nombres6(p.ivs, 31, () => Math.floor(Math.random() * 32)),
+    evs: nombres6(p.evs, 252, () => 0),
+    moves: (Array.isArray(p.moves) ? p.moves : []).filter(symboleOk).slice(0, 4).map((id) => ({ id, pp: 99 }))
+  };
+  ['nature', 'ability', 'item'].forEach((k) => { if (symboleOk(p[k])) d[k] = p[k]; });
+  if (Number.isInteger(p.loyalty)) d.loyalty = Math.max(0, Math.min(255, p.loyalty));
+  return {
+    v: FORMAT, jeu: 'cadeau_mystere', jeu_nom: jeuNom, date: maintenant,
+    origine: { jeu: 'cadeau_mystere', jeu_nom: jeuNom },
+    rencontre: { lieu: String(p.lieu || c.titre).slice(0, 40), niveau, date: maintenant },
+    cadeau: c.id, pokemon: d
+  };
+}
+
+function placesLibres() {
+  let n = 0;
+  etat.banque.boxes.forEach((b) => b.pokemon.forEach((e) => { if (!e) n++; }));
+  return n;
+}
+
+async function recevoirCadeau(c) {
+  if (etat.verrou || cadeauxRecus()[c.id] || periode(c) !== 'ouvert') return;
+  const inconnus = c.pokemon.filter((p) => infoEspece({ id: p.id }).connue === false);
+  if (inconnus.length) return toast('Ce cadeau contient une espèce inconnue du projet : vérifie le catalogue');
+  if (c.pokemon.length > placesLibres()) return toast(`Il faut ${c.pokemon.length} places libres dans la Banque`);
+  modifier(() => {
+    if (!etat.banque.cadeaux_recus || typeof etat.banque.cadeaux_recus !== 'object' || Array.isArray(etat.banque.cadeaux_recus)) etat.banque.cadeaux_recus = {};
+    etat.banque.cadeaux_recus[c.id] = Math.floor(Date.now() / 1000);
+    c.pokemon.forEach((p) => {
+      const place = placeLibre(etat.boite);
+      if (!place) return;
+      const entree = entreeCadeau(c, p);
+      etat.banque.boxes[place[0]].pokemon[place[1]] = entree;
+      etat.banque.dex[entree.pokemon.id] = (Number(etat.banque.dex[entree.pokemon.id]) || 0) + 1;
+    });
+    if (c.objets.length) {
+      if (!Array.isArray(etat.banque.objets_cadeaux)) etat.banque.objets_cadeaux = [];
+      etat.banque.objets_cadeaux.push({ uid: c.id + '-' + nouvelId(), titre: c.titre, objets: c.objets.map((o) => ({ id: o.id, nombre: nombreObjet(o) })) });
+    }
+  });
+  await enregistrer();
+  const parties = [c.pokemon.length ? `${c.pokemon.length} Pokémon dans la Banque` : '', c.objets.length ? 'objets à récupérer dans un jeu' : ''].filter(Boolean);
+  toast(`Cadeau reçu : ${parties.join(', ')} !`);
+  dessiner();
+}
+
+async function validerCode() {
+  const saisie = $('cadeau-code').value.trim().toUpperCase();
+  if (!saisie) return;
+  await chargerCadeaux(true);
+  const c = catalogue.find((x) => x.code && x.code === saisie);
+  if (!c) { toast('Ce code ne correspond à aucun cadeau'); return; }
+  $('cadeau-code').value = '';
+  codesVus.add(c.id);
+  cadeauChoisi = c.id;
+  if (cadeauxRecus()[c.id]) toast('Ce cadeau a déjà été reçu');
+  else if (periode(c) !== 'ouvert') toast(periode(c) === 'bientot' ? `Ce cadeau sera disponible le ${dateFr(c.debut)}` : 'Ce cadeau n\'est plus disponible');
+  dessiner();
+}
+
+// --- Évènements -------------------------------------------------------------------------------------------------
+$('enregistrer').onclick = enregistrer;
+$('recharger').onclick = async () => {
+  if (etat.modifie && !(await confirmer('Relire la Banque ? Les changements non enregistrés seront perdus.', 'Relire'))) return;
+  await charger();
+  toast('Banque relue');
+};
+$('annuler').onclick = annuler;
+$('relacher').onclick = relacher;
+$('exporter').onclick = exporter;
+$('trier').onclick = trier;
+$('importer').onclick = () => $('fichier-import').click();
+$('officiel').onclick = () => $('fichier-officiel').click();
+$('fichier-officiel').onchange = (ev) => { const f = ev.target.files[0]; ev.target.value = ''; if (f) ouvrirOfficiel(f); };
+$('officiel-fermer').onclick = () => $('voile-officiel').classList.remove('visible');
+$('officiel-ok').onclick = transfererOfficiel;
+$('officiel-tout').onclick = () => {
+  const possibles = officiel.resultats.map((r, i) => (!r.probleme ? i : -1)).filter((i) => i >= 0);
+  officiel.coches = officiel.coches.size >= possibles.length ? new Set() : new Set(possibles);
+  dessinerOfficiel();
+};
+$('fichier-import').onchange = (ev) => { importer([...ev.target.files]); ev.target.value = ''; };
+$('banque-prec').onclick = () => changerBoite(-1);
+$('banque-suiv').onclick = () => changerBoite(1);
+$('jeu-prec').onclick = () => changerVueJeu(-1);
+$('jeu-suiv').onclick = () => changerVueJeu(1);
+// glisser un Pokémon sur les flèches : change de boîte
+[['banque-prec', () => changerBoite(-1)], ['banque-suiv', () => changerBoite(1)]].forEach(([id, action]) => {
+  $(id).ondragover = (ev) => { if (glisse) { ev.preventDefault(); clearTimeout($(id).minuteur); $(id).minuteur = setTimeout(action, 450); } };
+});
+let clicTitre = null;
+$('banque-titre').onclick = () => { if ($('banque-titre').querySelector('input')) return; clearTimeout(clicTitre); clicTitre = setTimeout(apercuBoites, 250); };
+$('banque-titre').ondblclick = () => { clearTimeout(clicTitre); renommer(); };
+$('apercu-fermer').onclick = () => $('voile-boites').classList.remove('visible');
+$('choix-jeu').onchange = (ev) => { etat.jeu = ev.target.value; etat.vueJeu = -1; etat.choix = null; dessiner(); };
+$('nav-boites').onclick = () => { etat.vue = 'boites'; dessiner(); };
+$('nav-dex').onclick = () => { etat.vue = 'dex'; dessiner(); };
+$('nav-cadeaux').onclick = async () => { etat.vue = 'cadeaux'; await chargerCadeaux(); dessiner(); };
+$('cadeau-code-ok').onclick = validerCode;
+$('cadeau-code').onkeydown = (ev) => { ev.stopPropagation(); if (ev.key === 'Enter') validerCode(); };
+document.querySelectorAll('.filtres button').forEach((b) => { b.onclick = () => { etat.dexFiltre = b.dataset.filtre; dessinerDex(); }; });
+$('recherche').oninput = (ev) => { etat.recherche = ev.target.value.trim().toLowerCase(); dessiner(); };
+$('recherche').onkeydown = (ev) => ev.stopPropagation();
+$('theme').onclick = () => {
+  const sombre = !document.documentElement.classList.contains('sombre');
+  document.documentElement.classList.toggle('sombre', sombre);
+  try { localStorage.setItem('banque_theme', sombre ? 'sombre' : 'clair'); } catch (e) { /* rien */ }
+};
+document.addEventListener('keydown', (ev) => {
+  if ($('voile').classList.contains('visible')) {
+    if (ev.key === 'Escape') $('dialogue-non').click();
+    if (ev.key === 'Enter') $('dialogue-oui').click();
+    return;
+  }
+  if ($('voile-officiel').classList.contains('visible')) { if (ev.key === 'Escape') $('voile-officiel').classList.remove('visible'); return; }
+  if ($('voile-boites').classList.contains('visible')) { if (ev.key === 'Escape') $('voile-boites').classList.remove('visible'); return; }
+  if (ev.ctrlKey && ev.key.toLowerCase() === 's') { ev.preventDefault(); enregistrer(); return; }
+  if (ev.ctrlKey && ev.key.toLowerCase() === 'z') { ev.preventDefault(); annuler(); return; }
+  if (!etat.banque || etat.vue !== 'boites') return;
+  if (ev.key === 'Delete') return relacher();
+  if (ev.key === 'PageUp') return changerBoite(-1);
+  if (ev.key === 'PageDown') return changerBoite(1);
+  const pas = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -COLONNES, ArrowDown: COLONNES }[ev.key];
+  if (pas === undefined) return;
+  ev.preventDefault();
+  const i = etat.choix && etat.choix.cote === 'banque' ? Math.max(0, Math.min(TAILLE - 1, etat.choix.index + pas)) : 0;
+  etat.choix = { cote: 'banque', index: i };
+  dessiner();
+});
+window.addEventListener('beforeunload', (ev) => { if (etat.modifie) { ev.preventDefault(); ev.returnValue = ''; } });
+document.addEventListener('visibilitychange', ping);
+
+// Lancée par Ednid Factory (logiciel « Banque Pokemon ») : thème clair / sombre du launcher
+if (window.ednid) {
+  const s = document.createElement('script');
+  s.src = '/outils/ednid-ui.js';
+  s.onload = () => window.EdnidUI && window.EdnidUI.init({
+    accentVars: [],
+    onPreferences: (p) => document.documentElement.classList.toggle('sombre', p.theme !== 'light')
+  });
+  document.head.appendChild(s);
+}
+
+(function demarrer() {
+  let theme = null;
+  try { theme = localStorage.getItem('banque_theme'); } catch (e) { /* rien */ }
+  document.documentElement.classList.toggle('sombre', theme ? theme === 'sombre' : matchMedia('(prefers-color-scheme: dark)').matches);
+  dessiner();
+  charger();
+  setInterval(ping, 5000);
+})();
+</script>
+</body>
+</html>
