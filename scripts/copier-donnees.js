@@ -9,7 +9,12 @@ const fs = require('fs');
 const path = require('path');
 
 const ICI = path.join(__dirname, '..');
-const JEU = path.resolve(process.argv[2] || path.join(ICI, '..', 'Pok-mon-Journey'));
+// Cherche un dépôt voisin (même dossier GitHub), même si ce logiciel est rangé un niveau plus bas
+const voisin = (nom, temoin) =>
+  [path.join(ICI, '..', nom), path.join(ICI, '..', '..', nom), path.join(require('os').homedir(), 'Documents', 'GitHub', nom)].find((d) =>
+    fs.existsSync(path.join(d, ...temoin.split('/')))
+  ) || path.join(ICI, '..', nom);
+const JEU = path.resolve(process.argv[2] || voisin('Pok-mon-Journey', 'tools/banque/Banque Pokemon.html'));
 const PAGE = path.join(ICI, 'page');
 const DONNEES = path.join(ICI, 'donnees');
 
@@ -65,7 +70,8 @@ console.log(`Page et ${nombre} fichiers de données copiés depuis ${JEU}`);
 
 // Workflow commun de publication d'Ednid Factory (.github/workflows/release.yml), s'il manque
 const WORKFLOW = path.join(ICI, '.github', 'workflows', 'release.yml');
-const MODELE = path.join(ICI, '..', 'ednid-factory', 'modeles', 'release.yml');
+const MODELE = path.join(voisin('ednid-factory', 'modeles/release.yml'), 'modeles', 'release.yml');
+if (!fs.existsSync(WORKFLOW) && !fs.existsSync(MODELE)) console.warn(`Modèle de workflow introuvable : ${MODELE}`);
 if (!fs.existsSync(WORKFLOW) && fs.existsSync(MODELE)) {
   fs.mkdirSync(path.dirname(WORKFLOW), { recursive: true });
   fs.copyFileSync(MODELE, WORKFLOW);

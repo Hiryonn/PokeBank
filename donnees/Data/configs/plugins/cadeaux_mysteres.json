@@ -1,0 +1,34 @@
+{
+  "_aide": [
+    "Cadeaux Mystère de la Banque Pokémon (logiciel Banque Pokemon.bat, onglet Cadeaux).",
+    "Chaque cadeau se reçoit une seule fois par Banque. Sans « code », il apparaît dans la liste ; avec un code, le joueur doit le taper.",
+    "debut / fin (AAAA-MM-JJ, facultatifs) : période pendant laquelle le cadeau peut être reçu.",
+    "pokemon : Pokémon envoyés dans les boîtes de la Banque. Champs : id (db_symbol), level, form, shiny, gender (1 mâle, 2 femelle), nature, ability, item, ball, moves, ivs (6 valeurs), evs, name (surnom), ot, tid, lieu.",
+    "objets : objets reçus dans un jeu, avec l'appli Cadeau Mystère du Switch Menu ({ id: db_symbol, nombre }).",
+    "origine : jeu d'origine affiché sur les Pokémon (par défaut « Cadeau Mystère »)."
+  ],
+  "cadeaux": [
+    {
+      "id": "bienvenue_banque",
+      "titre": "Bienvenue dans la Banque !",
+      "description": "Un Pikachu avec une Baie Oran, et des Super Bonbons pour ta partie.",
+      "code": "",
+      "pokemon": [
+        { "id": "pikachu", "level": 10, "ball": "cherish_ball", "item": "oran_berry", "ot": "Banque", "tid": 1, "lieu": "Évènement de bienvenue" }
+      ],
+      "objets": [ { "id": "rare_candy", "nombre": 3 } ]
+    },
+    {
+      "id": "exemple_code",
+      "titre": "Évoli chromatique",
+      "description": "Exemple de cadeau à code : tape JOURNEY2026 dans l'onglet Cadeaux.",
+      "code": "JOURNEY2026",
+      "debut": "2026-12-01",
+      "fin": "2027-12-31",
+      "pokemon": [
+        { "id": "eevee", "level": 5, "shiny": true, "ball": "cherish_ball", "moves": ["tackle", "tail_whip", "helping_hand", "covet"], "ivs": [31, 31, 31, 31, 31, 31], "ot": "Banque", "tid": 2026, "lieu": "Évènement 2026" }
+      ],
+      "objets": []
+    }
+  ]
+}
