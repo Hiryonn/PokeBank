@@ -40,6 +40,7 @@ const TABLES_OFFICIELLES = {
 //   Gen 8 : Épée, Bouclier, Diamant Étincelant, Perle Scintillante, Légendes Arceus (sauvegarde « main » de la Switch)
 //   Gen 9 : Écarlate, Violet, Légendes Z-A (idem)
 //   GameCube : Colosseum, XD (fichier .gci de Dolphin, sauvegarde brute, ou carte mémoire entière .raw / .gcp)
+//   États sauvegardés (savestates) : mGBA (.ss0 à .ss9) et RetroArch (cœur mGBA, .state non compressé) ; voir extraireEtat
 //              Pokémon Obscurs et purifiés compris (jauge cœur, capacités Obscures)
 // La sauvegarde n'est jamais modifiée : les Pokémon sont copiés dans la Banque, et leur empreinte est notée pour
 // qu'un même Pokémon ne soit pas importé deux fois.
@@ -454,7 +455,12 @@ const Officiel = (() => {
     const date = x[0x7C] ? Math.floor(Date.UTC(2000 + annee, x[0x7C] - 1, x[0x7D], 12) / 1000) : undefined;
     const rencontre = { lieu: nomLieu45(gen, lieuNumero), niveau: niveauRencontre, ...(date ? { date } : {}) };
     const empreinte = `g${gen}-${pid}-${tid}-${sid}-${national}`;
+    // Feuilles d'Or (Or HeartGold / Argent SoulSilver) : octet 0x41, bits 0-4 = feuilles A à E, bit 5 = Couronne de Feuilles
+    const bitsFeuilles = gen === 4 ? x[0x41] : 0;
+    const feuilles = [0, 1, 2, 3, 4].filter((b) => (bitsFeuilles >> b) & 1).length;
+    const couronne = !!((bitsFeuilles >> 5) & 1);
     const resultat = entreeDe(index, national, (fiche) => ({
+      ...(feuilles ? { feuilles } : {}), ...(couronne ? { couronne: true } : {}),
       form: forme, level: brut.partie ? Math.max(1, Math.min(100, x[0x8C])) : niveau(exp, fiche.exp), shiny, gender: genre,
       nature: index.natures[nature], ability: index.talents[String(x[0x15])] || fiche.talents[0],
       item: u16(x, 0x0A) ? index.objets[String(u16(x, 0x0A))] : undefined,
@@ -1251,6 +1257,159 @@ const Officiel = (() => {
   }
 
   // Nom du dresseur de la sauvegarde
+  // --- États sauvegardés des émulateurs (savestates) ------------------------------------------------------------
+  // mGBA (.ss0 à .ss9, image PNG avec l'état dedans), et l'état brut de mGBA (RetroArch, .state, y compris l'en-tête
+  // RASTATE non compressé). Pour Rubis, Saphir, Émeraude, Rouge Feu et Vert Feuille, l'équipe et les boîtes sont lues
+  // dans la mémoire de la console au moment de l'état (même sans avoir sauvegardé dans le jeu) ; le dresseur vient de la
+  // sauvegarde du jeu rangée dans l'état (mGBA) ou, à défaut, des Pokémon de l'équipe. Pour les autres jeux (Game Boy),
+  // on lit la sauvegarde du jeu rangée dans l'état.
+  const ETAT_TAILLE = 0x61000;
+  const ETAT_IWRAM = 0x19000;
+  const ETAT_EWRAM = 0x21000;
+  const CODES3 = { BPE: 'emeraude', AXV: 'rubis', AXP: 'saphir', BPR: 'rouge_feu', BPG: 'vert_feuille' };
+
+  async function decompresser(octets) {
+    if (typeof DecompressionStream === 'undefined') throw new Error('décompression indisponible');
+    const flux = new Blob([octets]).stream().pipeThrough(new DecompressionStream('deflate'));
+    return new Uint8Array(await new Response(flux).arrayBuffer());
+  }
+
+  const etatGba = (b) => b.length >= ETAT_TAILLE && (u32(b, 0) & 0xFFFFFF00) === 0x01000000 && b[0x1C] >= 0x41 && b[0x1C] <= 0x5A;
+
+  // @return {Promise<{emulateur, etat: Uint8Array|null, sauvegarde: Uint8Array|null}|null>}
+  async function extraireEtat(b) {
+    if (b.constructor !== Uint8Array) b = new Uint8Array(b);
+    const png = b.length > 16 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47;
+    if (png) {
+      let etat = null;
+      let sauvegarde = null;
+      for (let o = 8; o + 12 <= b.length;) {
+        const taille = ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0;
+        const type = String.fromCharCode(b[o + 4], b[o + 5], b[o + 6], b[o + 7]);
+        const corps = b.subarray(o + 8, o + 8 + taille);
+        if (type === 'gbAs') etat = await decompresser(corps);
+        // données en plus : type 2 = sauvegarde du jeu
+        if (type === 'gbAx' && u32(corps, 0) === 2) sauvegarde = await decompresser(corps.subarray(8));
+        if (type === 'IEND') break;
+        o += 12 + taille;
+      }
+      if (!etat && !sauvegarde) return null;
+      return { emulateur: 'mGBA', etat: etat && etatGba(etat) ? etat : null, sauvegarde };
+    }
+    // RetroArch : « RASTATE », puis des morceaux (type sur 4 lettres, taille sur 4 octets) ; « MEM  » = état du cœur
+    if (b.length > 16 && String.fromCharCode(...b.subarray(0, 7)) === 'RASTATE') {
+      for (let o = 8; o + 8 <= b.length;) {
+        const type = String.fromCharCode(...b.subarray(o, o + 4));
+        const taille = u32(b, o + 4);
+        if (type === 'MEM ') {
+          const etat = b.slice(o + 8, o + 8 + taille);
+          return etatGba(etat) ? { emulateur: 'RetroArch', etat, sauvegarde: null } : null;
+        }
+        o += 8 + ((taille + 7) & ~7);
+      }
+      return null;
+    }
+    if (etatGba(b) && b.length < ETAT_TAILLE + 0x10000) return { emulateur: 'mGBA', etat: b.slice(0, ETAT_TAILLE), sauvegarde: null };
+    return null;
+  }
+
+  // Pokémon Gen 3 valide à l'adresse o (déchiffrement, somme de contrôle, langue, espèce)
+  function pokemon3Valide(d, o) {
+    if (o + 80 > d.length || (u32(d, o) === 0 && u32(d, o + 4) === 0)) return false;
+    if (d[o + 0x12] < 1 || d[o + 0x12] > 7) return false;
+    const x = dechiffrer3(d.subarray(o, o + 80));
+    const espece = u16(x.G, 0);
+    return x.valide && espece >= 1 && espece <= 411;
+  }
+
+  // Équipe et boîtes dans la mémoire de la console
+  function memoireGen3(memoire, famille) {
+    const valides = [];
+    for (let o = 0; o + 80 <= memoire.length; o += 4) if (pokemon3Valide(memoire, o)) valides.push(o);
+    const ensemble = new Set(valides);
+    // Équipes : suites de Pokémon espacés de 100 octets (gPlayerParty, gEnemyParty, copies)
+    const equipes = [];
+    const pris = new Set();
+    for (const o of valides) {
+      if (pris.has(o) || ensemble.has(o - 100)) continue;
+      const suite = [];
+      for (let p = o; suite.length < 6 && ensemble.has(p); p += 100) { suite.push(p); pris.add(p); }
+      if (memoire[o + 0x54] >= 1 && memoire[o + 0x54] <= 100) equipes.push(suite);
+    }
+    // l'équipe du joueur et celle de l'adversaire se suivent (600 octets) : le joueur est la 1re, sauf dans Rouge Feu
+    // et Vert Feuille où l'adversaire est rangé avant
+    let equipe = null;
+    for (const e of equipes) {
+      const suivante = equipes.find((f) => f[0] === e[0] + 600);
+      if (suivante) { equipe = famille === 'frlg' ? suivante : e; break; }
+    }
+    if (!equipe && equipes.length) equipe = equipes[0];
+    // Boîtes (PokemonStorage : n° de boîte en cours sur 4 octets, puis 14 × 30 Pokémon de 80 octets) : l'adresse où
+    // le plus de Pokémon valides tombent sur une case, et où les autres cases sont vides
+    const horsEquipes = valides.filter((o) => !equipes.some((e) => e.includes(o)));
+    const comptes = new Map();
+    for (const o of horsEquipes) {
+      for (let k = 0; k < 420; k++) {
+        const base = o - 4 - k * 80;
+        if (base < 0) break;
+        comptes.set(base, (comptes.get(base) || 0) + 1);
+      }
+    }
+    let boites = null;
+    let meilleur = 0;
+    for (const [base, n] of comptes) {
+      if (n < meilleur || (n === meilleur && base > boites) || memoire[base] > 13 || base + 4 + 420 * 80 > memoire.length) continue;
+      let propre = true;
+      for (let k = 0; k < 420 && propre; k++) {
+        const o = base + 4 + k * 80;
+        if (!ensemble.has(o) && (u32(memoire, o) !== 0 || u32(memoire, o + 4) !== 0)) propre = false;
+      }
+      if (propre) { boites = base; meilleur = n; }
+    }
+    return { equipe: equipe || [], boites };
+  }
+
+  // @param extrait résultat de extraireEtat
+  // @return {object|null} comme detecter (avec etat: { emulateur, memoire })
+  function depuisEtat(extrait) {
+    const { etat, sauvegarde } = extrait;
+    const deLaSauvegarde = sauvegarde ? detecter(sauvegarde) : null;
+    if (!etat) return deLaSauvegarde ? { ...deLaSauvegarde, etat: { emulateur: extrait.emulateur, memoire: false } } : null;
+    const code = String.fromCharCode(etat[0x1C], etat[0x1D], etat[0x1E]);
+    const jeu = CODES3[code];
+    if (!jeu) return deLaSauvegarde ? { ...deLaSauvegarde, etat: { emulateur: extrait.emulateur, memoire: false } } : null;
+    const famille = jeu === 'rouge_feu' || jeu === 'vert_feuille' ? 'frlg' : 'rse';
+    // mémoire de travail (EWRAM) puis mémoire interne (IWRAM : équipe de Rubis et Saphir)
+    const memoire = new Uint8Array(0x40000 + 0x8000);
+    memoire.set(etat.subarray(ETAT_EWRAM, ETAT_EWRAM + 0x40000), 0);
+    memoire.set(etat.subarray(ETAT_IWRAM, ETAT_IWRAM + 0x8000), 0x40000);
+    const vu = memoireGen3(memoire, famille);
+    const base = deLaSauvegarde && deLaSauvegarde.generation === 3 ? deLaSauvegarde : null;
+    const pokemon = vu.equipe.map((o, i) => ({ gen: 3, lieu: 'Équipe', place: i, partie: true, donnees: memoire.slice(o, o + 100) }));
+    if (vu.boites !== null) {
+      for (let k = 0; k < 420; k++) {
+        const o = vu.boites + 4 + k * 80;
+        if (u32(memoire, o) === 0 && u32(memoire, o + 4) === 0) continue;
+        pokemon.push({ gen: 3, lieu: `Boîte ${Math.floor(k / 30) + 1}`, place: k % 30, partie: false, donnees: memoire.slice(o, o + 80) });
+      }
+    } else if (base) {
+      pokemon.push(...base.pokemon.filter((p) => !p.partie));
+    }
+    let dresseur = base ? base.dresseur : null;
+    if (!dresseur) {
+      // jamais sauvegardé : le dresseur d'origine du premier Pokémon de l'équipe
+      const premier = pokemon.find((p) => p.partie) || pokemon[0];
+      if (!premier) return null;
+      const d = premier.donnees;
+      dresseur = { brut: d.slice(0x14, 0x1B), tid: u16(d, 4), sid: u16(d, 6) };
+    }
+    const choix = { emeraude: ['emeraude'], rubis: ['rubis', 'saphir'], saphir: ['saphir', 'rubis'], rouge_feu: ['rouge_feu', 'vert_feuille'], vert_feuille: ['vert_feuille', 'rouge_feu'] };
+    return {
+      generation: 3, choixJeux: choix[jeu], jeu, langues: false, dresseur, pokemon,
+      etat: { emulateur: extrait.emulateur, memoire: true, boites: vu.boites !== null || !base ? 'memoire' : 'sauvegarde' }
+    };
+  }
+
   function dresseur(sauvegarde, langue) {
     const brut = sauvegarde.dresseur.brut;
     if (sauvegarde.gamecube) return texteGc(brut, 0, 20);
@@ -1259,7 +1418,7 @@ const Officiel = (() => {
     return sauvegarde.generation === 3 ? texte(brut, 0, 7, T.c3, 0xFF) : texte(brut, 0, 11, tableGb(sauvegarde.generation, langue), 0x50);
   }
 
-  return { detecter, convertir, dresseur, JEUX, niveau, expTotale };
+  return { detecter, extraireEtat, depuisEtat, convertir, dresseur, JEUX, niveau, expTotale };
 })();
 
 if (typeof module !== 'undefined') module.exports = { Officiel, TABLES_OFFICIELLES };

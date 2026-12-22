@@ -859,6 +859,8 @@ function dessinerFiche(fiche, choisi) {
   if (d.gigamax) particularites.push('Facteur Gigamax');
   if (Number.isInteger(d.niveau_dynamax)) particularites.push(`Niveau Dynamax ${d.niveau_dynamax}`);
   if (d.tera) particularites.push(`Type Téra : ${d.tera === 'stellar' ? 'Stellaire' : nomDonnee('types', d.tera)}`);
+  if (d.couronne) particularites.push('Couronne de Feuilles');
+  else if (Number.isInteger(d.feuilles) && d.feuilles > 0) particularites.push(`Feuilles d'Or : ${d.feuilles} / 5`);
   if (particularites.length) encart('info', particularites.join(' · '));
   const infos = document.createElement('dl');
   infos.className = 'infos';
@@ -1200,9 +1202,12 @@ async function ouvrirOfficiel(fichier) {
     if (!officiel.index) return toast('index_officiel.json est introuvable : lance tools/banque/generer_index_officiel.py');
   }
   const octets = new Uint8Array(await fichier.arrayBuffer());
-  const sauvegarde = Officiel.detecter(octets);
+  // état sauvegardé d'un émulateur (savestate mGBA / RetroArch) : lu comme une sauvegarde
+  let extrait = null;
+  try { extrait = Officiel.extraireEtat ? await Officiel.extraireEtat(octets) : null; } catch (e) { extrait = null; }
+  const sauvegarde = extrait ? Officiel.depuisEtat(extrait) : Officiel.detecter(octets);
   if (!sauvegarde) {
-    return confirmer(`${fichier.name} n'est pas une sauvegarde reconnue.\nSont acceptées les sauvegardes européennes et américaines de Rouge, Bleu, Jaune, Or, Argent, Cristal, Rubis, Saphir, Émeraude, Rouge Feu, Vert Feuille, Diamant, Perle, Platine, Or HeartGold, Argent SoulSilver, Noir, Blanc, Noir 2 et Blanc 2 (fichiers .sav ou .dsv des émulateurs), de Colosseum et XD (fichier .gci de Dolphin ou carte mémoire .raw), de X, Y, Rubis Oméga, Saphir Alpha, Soleil, Lune, Ultra-Soleil et Ultra-Lune (fichier « main » de Citra, Checkpoint ou JKSM), et d'Épée, Bouclier, Diamant Étincelant, Perle Scintillante, Légendes Arceus, Écarlate, Violet et Légendes Z-A (fichier « main » de la Switch, sauvegardé avec JKSV ou Checkpoint, ou d'un émulateur).`, 'OK');
+    return confirmer(`${fichier.name} n'est pas une sauvegarde reconnue.\nSont acceptées les sauvegardes européennes et américaines de Rouge, Bleu, Jaune, Or, Argent, Cristal, Rubis, Saphir, Émeraude, Rouge Feu, Vert Feuille, Diamant, Perle, Platine, Or HeartGold, Argent SoulSilver, Noir, Blanc, Noir 2 et Blanc 2 (fichiers .sav ou .dsv des émulateurs), de Colosseum et XD (fichier .gci de Dolphin ou carte mémoire .raw), de X, Y, Rubis Oméga, Saphir Alpha, Soleil, Lune, Ultra-Soleil et Ultra-Lune (fichier « main » de Citra, Checkpoint ou JKSM), et d'Épée, Bouclier, Diamant Étincelant, Perle Scintillante, Légendes Arceus, Écarlate, Violet et Légendes Z-A (fichier « main » de la Switch, sauvegardé avec JKSV ou Checkpoint, ou d'un émulateur).\nLes états sauvegardés (savestates) de mGBA (.ss0 à .ss9) et de RetroArch (cœur mGBA, sans compression) sont aussi acceptés.`, 'OK');
   }
   sauvegarde.fichier = fichier.name;
   officiel.sauvegarde = sauvegarde;
@@ -1242,7 +1247,8 @@ function dessinerOfficiel() {
   if (s.generation < 3) choix('IV', [['officiel', 'Comme Poké Transfert (3 IV parfaits)'], ['dv', 'Garder les DV (DV × 2 + 1)']], officiel.ivs, (v) => { officiel.ivs = v; officiel.coches = null; convertirOfficiel(); });
   const info = document.createElement('span');
   info.style.color = 'var(--doux)';
-  info.textContent = `${s.fichier} · Génération ${s.generation} · Dresseur ${Officiel.dresseur(s, officiel.langue) || '?'} (ID ${String(s.dresseur.tid).padStart(5, '0')})`;
+  info.textContent = `${s.fichier} · Génération ${s.generation} · Dresseur ${Officiel.dresseur(s, officiel.langue) || '?'} (ID ${String(s.dresseur.tid).padStart(5, '0')})` +
+    (s.etat ? ` · État sauvegardé ${s.etat.emulateur}${s.etat.memoire ? ' (Pokémon au moment de l\'état)' : ' (dernière sauvegarde du jeu)'}` : '');
   reglages.appendChild(info);
 
   const liste = $('officiel-liste');
