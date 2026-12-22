@@ -1568,8 +1568,8 @@ document.addEventListener('keydown', (ev) => {
   }
   if ($('voile-officiel').classList.contains('visible')) { if (ev.key === 'Escape') $('voile-officiel').classList.remove('visible'); return; }
   if ($('voile-boites').classList.contains('visible')) { if (ev.key === 'Escape') $('voile-boites').classList.remove('visible'); return; }
-  if (ev.ctrlKey && ev.key.toLowerCase() === 's') { ev.preventDefault(); enregistrer(); return; }
-  if (ev.ctrlKey && ev.key.toLowerCase() === 'z') { ev.preventDefault(); annuler(); return; }
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') { ev.preventDefault(); enregistrer(); return; }
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); annuler(); return; }
   if (!etat.banque || etat.vue !== 'boites') return;
   if (ev.key === 'Delete') return relacher();
   if (ev.key === 'PageUp') return changerBoite(-1);

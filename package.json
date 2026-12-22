@@ -44,6 +44,11 @@
     "win": {
       "icon": "build/icon.ico",
       "target": "dir"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "build/icon-mac.png",
+      "category": "public.app-category.games"
     }
   }
 }

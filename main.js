@@ -3,7 +3,7 @@
 'use strict';
 require('./src/ednid-crash').install({ app: 'banque-pokemon', electron: require('electron') });
 const path = require('path');
-const { app, BrowserWindow, ipcMain, dialog, shell, nativeImage } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, dialog, shell, nativeImage } = require('electron');
 const ednidLink = require('./src/ednid-link');
 const { demarrer } = require('./serveur');
 
@@ -36,7 +36,16 @@ if (!app.requestSingleInstanceLock()) {
       autoHideMenuBar: true,
       webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
     });
-    fenetre.removeMenu();
+    // Mac : la barre de menus porte ⌘C, ⌘V et ⌘Q
+    if (process.platform === 'darwin') {
+      Menu.setApplicationMenu(Menu.buildFromTemplate([
+        { label: app.name, submenu: [{ role: 'hide', label: 'Masquer' }, { role: 'hideOthers', label: 'Masquer les autres' }, { role: 'unhide', label: 'Tout afficher' }, { type: 'separator' }, { role: 'quit', label: 'Quitter' }] },
+        { label: 'Édition', submenu: [{ role: 'cut', label: 'Couper' }, { role: 'copy', label: 'Copier' }, { role: 'paste', label: 'Coller' }, { role: 'selectAll', label: 'Tout sélectionner' }] },
+        { label: 'Fenêtre', submenu: [{ role: 'minimize', label: 'Réduire' }, { role: 'close', label: 'Fermer' }] },
+      ]));
+    } else {
+      fenetre.removeMenu();
+    }
     // Liens externes : navigateur par défaut ; la fenêtre ne quitte jamais la page de la Banque
     fenetre.webContents.setWindowOpenHandler(({ url }) => {
       if (/^https:\/\//.test(url)) shell.openExternal(url);

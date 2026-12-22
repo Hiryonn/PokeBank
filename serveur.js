@@ -18,7 +18,7 @@ const VERROU_PERIME = 6 * 3600 * 1000;
 const TAILLE_MAX = 64 * 1024 * 1024;
 
 function dossierBanque() {
-  const appData = process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming');
+  const appData = process.env.APPDATA || path.join(os.homedir(), ...(process.platform === 'darwin' ? ['Library', 'Application Support'] : ['AppData', 'Roaming']));
   return path.join(appData, 'Banque Pokemon');
 }
 
