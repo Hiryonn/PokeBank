@@ -1,0 +1,16 @@
+{
+  "id": 2756,
+  "dbSymbol": "fusion_splicers",
+  "icon": "fusion_splicers",
+  "price": 0,
+  "socket": 5,
+  "position": 0,
+  "isBattleUsable": false,
+  "isMapUsable": true,
+  "isLimited": false,
+  "isHoldable": false,
+  "isAllowingMega": false,
+  "flingPower": 0,
+  "klass": "Item",
+  "isBerry": false
+}
