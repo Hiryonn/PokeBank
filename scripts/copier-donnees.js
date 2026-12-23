@@ -36,13 +36,21 @@ const DOSSIERS = [
   ['Data/Studio/abilities', /\.json$/],
   ['Data/Studio/natures', /\.json$/],
   ['Data/Studio/types', /\.json$/],
+  ['Data/Studio/dex', /\.json$/],
   ['graphics/pokedex/pokeicon', /\.png$/i],
+  ['graphics/pokedex/pokeicon/fusions', /\.png$/i],
+  ['graphics/pokedex/pokefront', /\.png$/i],
+  ['graphics/pokedex/pokefront/fusions', /\.png$/i],
+  ['graphics/pokedex/pokefrontshiny', /\.png$/i],
+  ['graphics/pokedex/pokefrontshiny/fusions', /\.png$/i],
+  ['audio/se/cries', /\.(ogg|wav|mp3)$/i],
   ['graphics/icons', /\.png$/i],
 ];
 const FICHIERS = [
-  'Data/Studio/dex/national.json',
   'Data/configs/plugins/cadeaux_mysteres.json',
-  ...['100000', '100003', '100004', '100006', '100008', '100012'].map((n) => `Data/Text/Dialogs/${n}.csv`),
+  'Data/configs/plugins/fusions.json',
+  'project_icon.png',
+  ...['100000', '100001', '100002', '100003', '100063', '100004', '100006', '100008', '100012', '100013', '100067', '100068'].map((n) => `Data/Text/Dialogs/${n}.csv`),
 ];
 
 fs.rmSync(DONNEES, { recursive: true, force: true });

@@ -1,0 +1,11 @@
+{
+  "klass": "FusionsConfig",
+  "settings": {
+    "objet": "fusion_splicers",
+    "niveau": "max",
+    "part_tete": 0.6667,
+    "interdites": [],
+    "liste": [],
+    "bonus_triple": 10
+  }
+}

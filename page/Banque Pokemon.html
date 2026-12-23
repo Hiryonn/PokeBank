@@ -21,9 +21,10 @@
   html, body { margin: 0; height: 100%; }
   body {
     font: 14px/1.35 "Segoe UI", system-ui, sans-serif; color: var(--encre); user-select: none;
-    background: radial-gradient(circle at 12% 18%, rgba(255,255,255,.55) 0 90px, transparent 91px),
-                radial-gradient(circle at 88% 80%, rgba(255,255,255,.45) 0 130px, transparent 131px),
-                linear-gradient(160deg, var(--fond1), var(--fond2));
+    /* fond de Pokémon HOME : vert d'eau, grandes bandes claires en biais */
+    background: linear-gradient(115deg, transparent 0 58%, rgba(255,255,255,.35) 58% 70%, transparent 70%),
+                linear-gradient(115deg, transparent 0 12%, rgba(255,255,255,.25) 12% 20%, transparent 20%),
+                linear-gradient(180deg, #e8fbf3, #bfeee0 60%, #a8e6d6);
     display: grid; grid-template-rows: auto auto 1fr auto;
   }
   :root.sombre body { background: linear-gradient(160deg, var(--fond1), var(--fond2)); }
@@ -31,30 +32,41 @@
   body > header { grid-row: 1; } #bandeau { grid-row: 2; } body > main { grid-row: 3; } body > footer { grid-row: 4; }
   body { min-width: 0; overflow: hidden; }
   @media (max-width: 1380px) {
-    header { gap: 10px; padding: 10px 12px; }
+    header { gap: 8px; }
+    header .horloge { font-size: 17px; }
+    header .titre-home { min-width: 210px; padding-right: 40px; }
+    nav button { padding: 5px 11px; }
     header .stats { display: none; }
     .recherche { width: 130px; }
     header .btn { padding: 5px 10px; }
   }
   button, input, select { font: inherit; color: inherit; }
-  header { display: flex; align-items: center; gap: 14px; padding: 10px 16px; background: var(--accent); color: var(--accent-encre); box-shadow: 0 2px 8px rgba(0,0,0,.15); }
-  .logo { display: flex; align-items: center; gap: 9px; font-weight: 800; letter-spacing: .08em; font-size: 17px; white-space: nowrap; }
+  header { display: flex; align-items: center; gap: 12px; padding: 0 16px 0 0; height: 58px; background: transparent; color: var(--encre); }
+  /* bloc blanc du titre (coin en biais), icône orange */
+  header .titre-home { align-self: stretch; display: flex; align-items: center; gap: 12px; padding: 0 46px 0 18px; background: #fff;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 34px) 100%, 0 100%); box-shadow: 0 2px 6px rgba(0,80,70,.12); min-width: 250px; }
+  :root.sombre header .titre-home { background: #22363a; }
+  header .titre-home svg { width: 34px; height: 34px; flex: none; }
+  header .titre-home b { color: #f07a1a; font-size: 21px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
+  header .horloge { font-size: 20px; color: var(--encre); font-variant-numeric: tabular-nums; margin-left: 6px; }
+  header .avatar { width: 34px; height: 34px; border-radius: 8px; background: linear-gradient(160deg, #6fd3c3, #00a08f); color: #fff; display: grid; place-items: center; font-weight: 800; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+  .logo { display: none; }
   .logo i { width: 26px; height: 26px; border-radius: 50%; background: #fff; position: relative; overflow: hidden; }
   .logo i::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 50%; background: var(--accent2); }
   .logo i::after { content: ""; position: absolute; left: 8px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--accent2); }
-  nav { display: flex; gap: 4px; background: rgba(0,0,0,.12); border-radius: 999px; padding: 3px; }
-  nav button { border: 0; background: none; color: #fff; padding: 5px 16px; border-radius: 999px; cursor: pointer; font-weight: 600; opacity: .85; }
-  nav button.actif { background: #fff; color: var(--accent2); opacity: 1; }
+  nav { display: flex; gap: 4px; background: rgba(255,255,255,.55); border-radius: 999px; padding: 3px; box-shadow: inset 0 0 0 1px rgba(0,140,126,.18); }
+  nav button { border: 0; background: none; color: var(--accent2); padding: 5px 16px; border-radius: 999px; cursor: pointer; font-weight: 600; }
+  nav button.actif { background: var(--accent); color: #fff; }
   header .espace { flex: 1; }
   header .stats { font-size: 13px; opacity: .9; white-space: nowrap; }
   .btn { border: 1px solid var(--bord); background: var(--panneau); border-radius: 999px; padding: 5px 13px; cursor: pointer; box-shadow: var(--ombre); white-space: nowrap; }
-  header .btn { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.4); color: #fff; box-shadow: none; }
+  header .btn { background: rgba(255,255,255,.7); border-color: rgba(0,140,126,.25); color: var(--accent2); box-shadow: none; }
   .btn:hover:not(:disabled) { filter: brightness(1.05); }
   .btn:disabled { opacity: .45; cursor: default; }
-  header .btn.principal { background: #fff; color: var(--accent2); font-weight: 700; border-color: #fff; }
+  header .btn.principal { background: var(--accent); color: #fff; font-weight: 700; border-color: var(--accent); }
   .btn.danger { color: var(--danger); }
-  .recherche { border: 1px solid rgba(255,255,255,.45); background: rgba(255,255,255,.18); color: #fff; border-radius: 999px; padding: 5px 12px; width: 160px; outline: none; }
-  .recherche::placeholder { color: rgba(255,255,255,.8); }
+  .recherche { border: 1px solid rgba(0,140,126,.25); background: rgba(255,255,255,.75); color: var(--encre); border-radius: 999px; padding: 5px 12px; width: 160px; outline: none; }
+  .recherche::placeholder { color: var(--doux); }
   #bandeau { display: none; padding: 7px 16px; font-weight: 600; }
   #bandeau.visible { display: flex; gap: 12px; align-items: center; }
   #bandeau.alerte { background: #fff1d6; color: #7a4a00; }
@@ -65,8 +77,23 @@
   .vue { display: none; height: 100%; min-height: 0; gap: 14px; }
   .vue.active { display: grid; }
   #vue-boites { grid-template-columns: 1fr 1fr 290px; }
-  #vue-dex { grid-template-columns: 1fr 300px; }
+  #vue-dex { grid-template-columns: 1fr 400px; }
   #vue-cadeaux { grid-template-columns: 1fr 320px; }
+  #vue-sac { grid-template-columns: 1fr 320px; }
+  .poches { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; }
+  .poches button { border: 1px solid var(--bord); background: var(--panneau); border-radius: 999px; padding: 3px 10px; cursor: pointer; font-size: 12px; color: inherit; }
+  .poches button.actif { background: var(--accent); color: #fff; border-color: var(--accent); }
+  #sac-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; width: 100%; align-content: start; }
+  #sac-grille h4 { grid-column: 1 / -1; margin: 6px 0 0; font-size: 13px; color: var(--doux); }
+  .objet { display: flex; gap: 8px; align-items: center; background: var(--case); border: 1px solid var(--case-bord); border-radius: 12px; padding: 6px 10px; cursor: pointer; }
+  .objet.choisi { outline: 3px solid var(--curseur); }
+  .objet img, .objet .vide { width: 32px; height: 32px; flex: none; image-rendering: pixelated; }
+  .objet b { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+  .objet span { font-size: 12px; color: var(--doux); }
+  .objet.attente { border-style: dashed; }
+  .fiche-objet { padding: 14px; overflow: auto; display: grid; gap: 8px; align-content: start; }
+  .fiche-objet .grande { width: 72px; height: 72px; image-rendering: pixelated; justify-self: center; }
+  .fiche-objet .ligne { display: flex; justify-content: space-between; background: var(--panneau2); border-radius: 10px; padding: 5px 10px; font-size: 13px; }
   .code { display: flex; gap: 6px; align-items: center; flex: 1; }
   .code input { flex: 1; max-width: 260px; border: 1px solid var(--bord); border-radius: 999px; padding: 5px 12px; background: var(--panneau2); color: inherit; text-transform: uppercase; letter-spacing: .08em; }
   #cadeaux-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; width: 100%; align-content: start; }
@@ -151,6 +178,41 @@
   .carte { background: var(--case); border: 1px solid var(--case-bord); border-radius: 14px; padding: 6px 4px 5px; text-align: center; cursor: pointer; position: relative; }
   .carte.choisie { outline: 3px solid var(--curseur); }
   .carte .icone, .carte .rond, .carte .lettres { width: 48px; height: 48px; margin: 0 auto; }
+  .carte .sprite { width: 56px; height: 56px; margin: 2px auto 2px; display: block; image-rendering: pixelated; object-fit: contain; }
+  .carte .sprite.ombre, .page-dex .sprite.ombre { filter: brightness(0); opacity: .25; }
+  .carte .icone.ombre { filter: brightness(0); opacity: .25; animation: none; }
+  .carte .sprite.estompe { opacity: .4; }
+  /* Page du Pokédex (fiche de droite) */
+  .page-dex .scene { position: relative; display: grid; place-items: center; height: 200px; border-radius: 16px; overflow: hidden;
+    background: radial-gradient(circle at 50% 62%, rgba(255,255,255,.75) 0 34%, transparent 35%), linear-gradient(160deg, var(--type1, var(--accent)), var(--type2, var(--accent2))); }
+  :root.sombre .page-dex .scene { background: radial-gradient(circle at 50% 62%, rgba(255,255,255,.14) 0 34%, transparent 35%), linear-gradient(160deg, var(--type1, var(--accent)), var(--type2, var(--accent2))); }
+  .page-dex .scene .sprite { width: 160px; height: 160px; image-rendering: pixelated; object-fit: contain; margin-top: 18px; }
+  .page-dex .scene .num { position: absolute; top: 8px; left: 12px; font-weight: 800; color: rgba(255,255,255,.9); font-size: 15px; text-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  .page-dex .scene .outils { position: absolute; top: 8px; right: 8px; display: flex; gap: 5px; }
+  .page-dex .scene .outils button { border: 0; border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer; background: rgba(255,255,255,.85); color: #234; }
+  .page-dex .scene .outils button.actif { background: #ffd54a; }
+  .page-dex .titre { display: flex; align-items: baseline; gap: 8px; margin: 10px 0 2px; flex-wrap: wrap; }
+  .page-dex .titre h3 { margin: 0; font-size: 20px; }
+  .page-dex .categorie { color: var(--doux); font-size: 13px; }
+  .page-dex .desc { font-size: 13px; line-height: 1.45; background: var(--panneau2); border-radius: 10px; padding: 8px 11px; margin: 8px 0 0; }
+  .page-dex .mesures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+  .page-dex .mesures div { background: var(--panneau2); border-radius: 10px; padding: 5px 8px; font-size: 12px; color: var(--doux); }
+  .page-dex .mesures b { display: block; color: var(--texte, inherit); font-size: 14px; }
+  .page-dex .formes { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+  .page-dex .formes button { border: 1px solid var(--bord); background: var(--panneau); border-radius: 999px; padding: 2px 10px; font-size: 12px; cursor: pointer; }
+  .page-dex .formes button.actif { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .page-dex .stat { grid-template-columns: 78px 1fr 34px; }
+  .page-dex .stat .jauge i.haut { background: #2fbf71; } .page-dex .stat .jauge i.bas { background: #f0a030; } .page-dex .stat .jauge i.faible { background: #e5534b; }
+  .page-dex .total { font-size: 12px; color: var(--doux); text-align: right; margin-top: 2px; }
+  .page-dex .evos { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .page-dex .evo { display: flex; flex-direction: column; align-items: center; cursor: pointer; padding: 3px 5px; border-radius: 10px; font-size: 11px; width: 66px; text-align: center; }
+  .page-dex .evo:hover, .page-dex .evo.ici { background: var(--panneau2); }
+  .page-dex .evo img { width: 48px; height: 48px; image-rendering: pixelated; object-fit: contain; }
+  .page-dex .fleche { font-size: 10px; color: var(--doux); text-align: center; width: 62px; line-height: 1.2; }
+  .page-dex dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 13px; margin: 0; }
+  .page-dex dt { color: var(--doux); }
+  .page-dex dd { margin: 0; }
+  .page-dex .cache { font-size: 10px; color: var(--doux); margin-left: 4px; }
   .carte .lettres { display: grid; place-items: center; }
   .carte .rond { display: grid; place-items: center; border-radius: 50%; background: var(--panneau2); color: var(--doux); font-weight: 700; }
   .carte .num { font-size: 10px; color: var(--doux); }
@@ -161,8 +223,13 @@
   .liens { display: flex; flex-direction: column; gap: 4px; }
   .liens button { text-align: left; border: 1px solid var(--bord); background: var(--panneau2); border-radius: 10px; padding: 4px 8px; cursor: pointer; font-size: 13px; }
   .tag { display: inline-block; font-size: 12px; background: var(--panneau2); border: 1px solid var(--bord); border-radius: 999px; padding: 1px 9px; margin: 2px 3px 2px 0; }
-  footer { display: flex; gap: 16px; padding: 5px 16px; font-size: 12px; color: var(--doux); background: var(--panneau); border-top: 1px solid var(--bord); }
-  footer .etat { margin-left: auto; font-weight: 600; }
+  /* barre d'aide du bas, comme sur la Switch */
+  footer { display: flex; gap: 22px; align-items: center; white-space: nowrap; overflow: hidden; padding: 0 16px 0 0; height: 34px; font-size: 14px; color: var(--encre); background: rgba(255,255,255,.72); }
+  footer .aide { align-self: stretch; display: flex; align-items: center; gap: 7px; padding: 0 26px 0 16px; background: #fff; border-radius: 0 999px 999px 0; box-shadow: 1px 0 4px rgba(0,0,0,.08); }
+  footer .touche { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: #3a3a3a; color: #fff; font-size: 11px; font-weight: 700; margin-right: 5px; }
+  footer #chemin { font-size: 11px; color: var(--doux); max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :root.sombre footer, :root.sombre footer .aide { background: #22363a; }
+  footer .etat { margin-left: auto; font-weight: 600; font-size: 12px; }
   footer .etat.modifie { color: var(--danger); }
   .voile { position: fixed; inset: 0; background: rgba(0, 30, 30, .35); display: none; place-items: center; z-index: 10; }
   .voile.visible { display: grid; }
@@ -196,17 +263,113 @@
   .import .ligne .txt em { color: var(--danger); font-style: normal; }
   .import .bas { display: flex; gap: 8px; align-items: center; }
   .import .bas .note { text-align: left; flex: 1; max-width: none; }
+  /* --- Écran « Choisissez un jeu à synchroniser » --- */
+  #accueil { position: fixed; inset: 58px 0 34px 0; z-index: 12; display: none; flex-direction: column;
+    background: linear-gradient(115deg, transparent 0 58%, rgba(255,255,255,.35) 58% 70%, transparent 70%), linear-gradient(180deg, #e8fbf3, #bfeee0 60%, #a8e6d6); }
+  :root.sombre #accueil, :root.sombre #resume { background: linear-gradient(160deg, var(--fond1), var(--fond2)); }
+  #accueil.visible { display: flex; }
+  #accueil .consigne { background: rgba(255,255,255,.82); text-align: center; font-size: 20px; padding: 12px; margin: 6px 0 0; color: var(--encre); }
+  #accueil .contenu { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 6%; align-items: center; padding: 0 7%; }
+  #accueil .sans-synchro { background: #fff; border-radius: 6px; box-shadow: 0 2px 10px rgba(0,80,70,.15); overflow: hidden; cursor: pointer; border: 4px solid transparent; max-width: 520px; justify-self: end; width: 100%; }
+  #accueil .sans-synchro:hover, #accueil .tuile:hover, #accueil .choisi { border-color: #3fd0ff; box-shadow: 0 0 0 3px #fff, 0 0 14px #3fd0ff; }
+  #accueil .sans-synchro .bandeau-vert { background: linear-gradient(180deg, #3cb3a3, #2a9d8f); color: #fff; text-align: center; padding: 8px; font-size: 15px; }
+  #accueil .sans-synchro .logo-grand { display: grid; place-items: center; height: 220px; background: radial-gradient(circle at 50% 55%, #e9faf4 0 38%, #d9f3ea 38%); }
+  #accueil .sans-synchro .logo-grand div { text-align: center; font-weight: 900; font-size: 46px; line-height: .95; color: #ffcc00; -webkit-text-stroke: 2px #2a5cad; letter-spacing: .02em; }
+  #accueil .sans-synchro .logo-grand div small { display: block; font-size: 40px; color: #28a58f; -webkit-text-stroke: 0; }
+  #accueil .sans-synchro p { margin: 0; padding: 12px 16px 16px; font-size: 14px; color: var(--encre); }
+  #accueil .droite { display: flex; flex-direction: column; gap: 18px; max-width: 430px; }
+  #accueil .joueur { display: flex; align-items: center; gap: 14px; background: #fff; border-radius: 999px; padding: 6px 22px 6px 8px; font-size: 18px; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+  #accueil .joueur .avatar { width: 38px; height: 38px; border-radius: 8px; background: linear-gradient(160deg, #6fd3c3, #00a08f); color: #fff; display: grid; place-items: center; font-weight: 800; }
+  #accueil .tuiles { display: flex; flex-wrap: wrap; gap: 18px; }
+  #accueil .tuile { width: 120px; height: 120px; border-radius: 8px; background: #fff; border: 4px solid transparent; box-shadow: 0 2px 8px rgba(0,0,0,.15); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; position: relative; overflow: hidden; padding: 6px; text-align: center; }
+  #accueil .tuile .fond { position: absolute; inset: 0; background: linear-gradient(150deg, #ff9a3c, #e04848 55%, #6a3cc8); opacity: .9; }
+  #accueil .tuile .equipe { position: relative; display: flex; flex-wrap: wrap; justify-content: center; width: 96px; }
+  #accueil .tuile .equipe .icone { width: 32px; height: 32px; }
+  #accueil .tuile b { position: relative; color: #fff; font-size: 12px; text-shadow: 0 1px 2px rgba(0,0,0,.5); line-height: 1.15; }
+  #accueil .tuile.avec-icone { justify-content: flex-start; padding: 0; }
+  #accueil .tuile.avec-icone .fond { background: radial-gradient(circle at 50% 42%, #fff 0 30%, #e3f5ef 31%); opacity: 1; }
+  #accueil .tuile .icone-jeu { position: relative; width: 72px; height: 72px; margin-top: 8px; image-rendering: pixelated; object-fit: contain; }
+  #accueil .tuile.avec-icone b { margin-top: auto; width: 100%; background: linear-gradient(180deg, #3cb3a3, #2a9d8f); padding: 4px 2px; font-size: 11px; }
+  #accueil .tuile.banque .fond { background: linear-gradient(160deg, #e8fbf3, #9fe2cf); }
+  #accueil .tuile.banque b { color: #1f6f63; text-shadow: none; }
+  #accueil .note-accueil { font-size: 13px; color: var(--doux); }
+  :root.sombre #accueil .consigne, :root.sombre #accueil .joueur, :root.sombre #accueil .sans-synchro, :root.sombre #accueil .sans-synchro p { background: #22363a; color: var(--encre); }
+  body.sans-jeu #vue-boites { grid-template-columns: 1fr 290px; }
+  body.sans-jeu #panneau-jeu { display: none; }
+
+  /* --- Résumé d'un Pokémon (« Vérifier le résumé » de HOME) --- */
+  #resume { position: fixed; inset: 58px 0 34px 0; z-index: 13; display: none; padding: 0 20px 10px; overflow: auto;
+    background: linear-gradient(115deg, transparent 0 58%, rgba(255,255,255,.35) 58% 70%, transparent 70%), linear-gradient(180deg, #e8fbf3, #bfeee0 60%, #a8e6d6); }
+  #resume.visible { display: block; }
+  #resume .barre { display: grid; grid-template-columns: 120px 1fr 120px; align-items: center; height: 56px; border-bottom: 4px solid #3cb3a3; background: linear-gradient(90deg, transparent, rgba(255,255,255,.5) 20% 80%, transparent); margin: 0 -20px 14px; padding: 0 20px; }
+  #resume .barre .nav { display: flex; align-items: center; gap: 6px; cursor: pointer; color: #4a6a6a; font-size: 20px; }
+  #resume .barre .nav.droite { justify-content: flex-end; }
+  #resume .barre .nav .lettre { border: 2px solid #4a8a8a; border-radius: 4px; padding: 0 6px; font-size: 15px; font-weight: 700; color: #4a8a8a; }
+  #resume .barre .nav .icone { width: 36px; height: 36px; }
+  #resume .barre .centre { display: flex; justify-content: center; align-items: center; gap: 36px; font-size: 24px; }
+  #resume .barre .centre img { width: 26px; height: 26px; image-rendering: pixelated; vertical-align: middle; margin-right: 8px; }
+  #resume .grille-resume { display: grid; grid-template-columns: 1fr 1.05fr 1.05fr; gap: 0 24px; grid-template-rows: auto auto; }
+  #resume .etiquette-bleue { background: #6b7fe0; color: #fff; text-align: center; padding: 3px; font-size: 15px; clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%); }
+  #resume .jugement { position: relative; }
+  #resume .jugement .etiquette-bleue { width: 60%; }
+  #resume svg.radar { width: 100%; max-width: 440px; display: block; margin: 0 auto; }
+  #resume .stats-tableau { background: rgba(255,255,255,.85); border-radius: 4px; margin-top: 6px; }
+  #resume .stats-tableau div { display: grid; grid-template-columns: 42% 58%; font-size: 17px; padding: 7px 0; border-bottom: 1px solid #e3ecea; }
+  #resume .stats-tableau div:last-child { border: 0; }
+  #resume .stats-tableau span:first-child { text-align: center; color: #4a5a5a; border-right: 1px solid #d5e2df; }
+  #resume .stats-tableau span:last-child { padding-left: 22px; display: flex; align-items: center; gap: 6px; }
+  #resume .stats-tableau img { width: 24px; height: 24px; image-rendering: pixelated; }
+  #resume .carte-espece { align-self: start; margin-top: 40px; background: #fff; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.08); overflow: hidden; }
+  #resume .carte-espece .tete { background: #3cb3a3; color: #fff; display: flex; align-items: center; gap: 18px; padding: 8px 14px 8px 30px; font-size: 19px; }
+  #resume .carte-espece .tete .types { margin-left: auto; display: flex; gap: 4px; }
+  .pastille-type { width: 30px; height: 30px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 11px; font-weight: 800; border: 2px solid rgba(255,255,255,.95); flex: none; text-transform: uppercase; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+  .pastille-type svg { width: 66%; height: 66%; }
+  .pastille-mini { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; flex: none; margin: -2px 4px -2px -5px; vertical-align: middle; }
+  .pastille-mini svg { width: 72%; height: 72%; }
+  #resume .attaque-h { display: flex; align-items: center; gap: 18px; padding: 10px 30px 10px 44px; font-size: 18px; border-bottom: 1px solid #e3ecea; }
+  #resume .attaque-h:last-child { border: 0; }
+  #resume .attaque-h small { margin-left: auto; color: var(--doux); font-size: 13px; }
+  #resume .sprite-zone { display: grid; place-items: center; position: relative; min-height: 320px; }
+  #resume .sprite-zone img.sprite { width: 270px; height: 270px; image-rendering: pixelated; object-fit: contain; }
+  #resume .sprite-zone .marques { position: absolute; bottom: -26px; right: 10px; display: flex; gap: 12px; font-size: 20px; color: #b9c9c6; }
+  #resume .bas-gauche { grid-column: 1; }
+  #resume .bas-droite { grid-column: 2 / 4; align-self: end; }
+  #resume .bandeau-ot { display: grid; grid-template-columns: 1fr 1.5fr 1fr 1.5fr; background: #3cb3a3; color: #fff; font-size: 18px; text-align: center; gap: 0; border-radius: 4px 4px 0 0; }
+  #resume .bandeau-ot span { padding: 7px; border-right: 2px solid rgba(255,255,255,.6); }
+  #resume .bandeau-ot span:nth-child(2) { border-right: 10px solid #d9f3ec; }
+  #resume .bandeau-ot span:last-child { border: 0; }
+  #resume .texte-origine { background: #fff; padding: 12px 14px; font-size: 17px; min-height: 96px; border-radius: 0 0 4px 4px; line-height: 1.6; }
+  #resume .texte-origine em { color: #2a6fe0; font-style: normal; }
+  #resume .fermer { position: absolute; top: 8px; right: 24px; }
+  body.en-resume footer > span:not(.aide):not(#aide-touches):not(.etat) { display: none; }
+  :root.sombre #resume .stats-tableau, :root.sombre #resume .carte-espece, :root.sombre #resume .texte-origine { background: #22363a; }
+  :root.sombre #resume .stats-tableau span:first-child { color: var(--doux); }
   #toast { position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%); background: var(--encre); color: var(--panneau); padding: 8px 16px; border-radius: 999px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
   #toast.visible { opacity: .95; }
+  /* écrans moyens (1280 px) : en-tête plus serré (après les règles de base pour passer devant) */
+  @media (max-width: 1380px) {
+    header { gap: 7px; padding-right: 10px; }
+    header .horloge { font-size: 17px; margin-left: 2px; }
+    header .titre-home { min-width: 0; padding: 0 40px 0 14px; }
+    header .titre-home b { font-size: 19px; }
+    nav button { padding: 5px 11px; }
+    .recherche { width: 120px; }
+    header .btn { padding: 4px 9px; }
+  }
 </style>
 </head>
 <body>
 <header>
+  <div class="titre-home">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 35 11v18L20 37 5 29V11Z" fill="#f59a23"/><path d="M20 3 35 11 20 19 5 11Z" fill="#ffc35a"/><path d="M20 19v18L5 29V11Z" fill="#e2770d"/><circle cx="20" cy="22" r="6.5" fill="#fff"/><path d="M13.5 22h13" stroke="#e2770d" stroke-width="2"/><circle cx="20" cy="22" r="2.3" fill="#fff" stroke="#e2770d" stroke-width="1.6"/></svg>
+    <b id="titre-page">Boîtes</b>
+  </div>
   <div class="logo"><i></i>BANQUE POKÉMON</div>
   <nav>
     <button id="nav-boites" class="actif">Boîtes</button>
     <button id="nav-dex">Pokédex</button>
     <button id="nav-cadeaux">Cadeaux</button>
+    <button id="nav-sac">Sac</button>
   </nav>
   <span class="stats" id="stats"></span>
   <span class="espace"></span>
@@ -215,6 +378,8 @@
   <button class="btn" id="recharger" title="Relire la Banque et les copies des jeux">Recharger</button>
   <button class="btn principal" id="enregistrer" title="Enregistrer (Ctrl+S)">Enregistrer</button>
   <button class="btn" id="theme" title="Thème clair / sombre">Thème</button>
+  <span class="horloge" id="horloge"></span>
+  <span class="avatar" id="avatar" title="Changer de jeu">?</span>
 </header>
 <div id="bandeau"></div>
 <main>
@@ -255,6 +420,7 @@
   <section class="vue" id="vue-dex">
     <div class="panneau">
       <div class="entete">
+        <select class="choix-jeu" id="dex-liste" title="Pokédex"></select>
         <div class="filtres">
           <button data-filtre="tous" class="actif">Tous</button>
           <button data-filtre="enregistres">Enregistrés</button>
@@ -279,12 +445,44 @@
     </div>
     <aside class="panneau fiche" id="cadeau-fiche"></aside>
   </section>
+  <section class="vue" id="vue-sac">
+    <div class="panneau">
+      <div class="entete">
+        <span class="etiquette jeu">JEU</span>
+        <select class="choix-jeu" id="sac-jeu"></select>
+        <span class="note" id="sac-note"></span>
+      </div>
+      <div class="entete"><div class="poches" id="sac-poches"></div></div>
+      <div class="corps"><div id="sac-grille"></div></div>
+    </div>
+    <aside class="panneau fiche" id="sac-fiche"></aside>
+  </section>
 </main>
 <footer>
+  <span class="aide"><span class="touche">?</span>Aide</span>
+  <span id="aide-touches"><span class="touche">Glisser</span>Déplacer</span>
+  <span><span class="touche">Double-clic</span>Vérifier le résumé</span>
+  <span><span class="touche">Ctrl+S</span>Enregistrer</span>
+  <span id="pied-jeu" style="cursor:pointer"><span class="touche">J</span>Jeux synchronisés</span>
   <span id="chemin"></span>
-  <span>Glisser-déposer entre le jeu et la Banque · Les transferts se font au prochain lancement de la partie</span>
   <span class="etat" id="etat"></span>
 </footer>
+<div id="accueil">
+  <p class="consigne">Choisissez un jeu à synchroniser avec la Banque Pokémon.</p>
+  <div class="contenu">
+    <div class="sans-synchro" id="accueil-sans" tabindex="0">
+      <div class="bandeau-vert">Commencer sans synchroniser</div>
+      <div class="logo-grand"><div>BANQUE<small>POKÉMON</small></div></div>
+      <p>Sélectionnez cette option pour organiser vos Boîtes de la Banque sans synchroniser le logiciel avec un jeu.</p>
+    </div>
+    <div class="droite">
+      <div class="joueur"><span class="avatar" id="accueil-avatar">?</span><span id="accueil-joueur">Dresseur</span></div>
+      <div class="tuiles" id="accueil-tuiles"></div>
+      <div class="note-accueil" id="accueil-note"></div>
+    </div>
+  </div>
+</div>
+<div id="resume"></div>
 <div class="voile" id="voile">
   <div class="dialogue">
     <p id="dialogue-texte"></p>
@@ -339,7 +537,7 @@ const etat = {
   jeu: null,                    // clé de la partie affichée
   vueJeu: -1,                   // -1 : équipe, sinon boîte du PC
   choix: null,                  // { cote: 'banque'|'jeu'|'envoi', index }
-  dexFiltre: 'tous', dexChoix: null
+  dexFiltre: 'tous', dexChoix: null, dexForme: null, dexShiny: false, dex: 'national.json'
 };
 
 // --- Serveur ----------------------------------------------------------------------------------------------------
@@ -366,6 +564,8 @@ async function charger() {
   await chargerJeux();
   majBandeau();
   dessiner();
+  // premier chargement : écran de choix du jeu à synchroniser, comme Pokémon HOME
+  if (!etat.accueilVu) { etat.accueilVu = true; ouvrirAccueil(); }
 }
 
 async function chargerJeux() {
@@ -555,6 +755,8 @@ function infoEspece(d) {
       const forme = (json.forms || []).find((f) => f.form === (d.form || 0)) || (json.forms || [])[0] || {};
       info.types = [forme.type1, forme.type2].filter((t) => t && t !== '__undef__');
       const r = forme.resources || {};
+      if (r.front) info.front = `/jeu/graphics/pokedex/pokefront/${r.front}.png`;
+      if (r.frontShiny) info.frontShiny = `/jeu/graphics/pokedex/pokefrontshiny/${r.frontShiny}.png`;
       const femelle = d.gender === 2 && r.hasFemale;
       for (const nom of [d.shiny && femelle && r.iconShinyF, femelle && r.iconF, d.shiny && r.iconShiny, r.icon, '000']) {
         if (!nom) continue;
@@ -563,12 +765,87 @@ function infoEspece(d) {
       }
       const noms = await lireTexte(100000);
       if (noms && noms[json.id]) info.nom = noms[json.id];
+      // nom de la forme (Méga Dracaufeu X, Raichu d'Alola…) : textes 100067
+      if ((d.form || 0) !== 0 && forme.formTextId && forme.formTextId.name) {
+        const nomsFormes = await lireTexte(100067);
+        const nomForme = nomsFormes && nomsFormes[forme.formTextId.name];
+        if (nomForme) info.nomForme = nomForme;
+      }
     }
     redessinerPlus();
   });
   return info;
 }
-const especeEntree = (e) => infoEspece(pk(e));
+// Fusion (plugin fusions du jeu) : nom, types et images de la fusion tête / corps
+const fusionsInfo = new Map();
+function nomFusion(a, b) {
+  if (!b) return a;
+  const debut = a.slice(0, Math.ceil(a.length / 2));
+  let fin = b.slice(Math.floor(b.length / 2));
+  if (debut && fin && debut.slice(-1).toLowerCase() === fin[0].toLowerCase()) fin = fin.slice(1);
+  return debut + fin;
+}
+// trios légendaires d'Infinite Fusion (même liste que le plugin : 00102 Triples.rb)
+const NOMS_TRIPLES = { 'articuno|moltres|zapdos': ['Élecsulkodin', 'Zapmolcuno'], 'entei|raikou|suicune': ['Enraicune', 'Enraicune'],
+  'groudon|kyogre|rayquaza': ['Kyodonquaza', 'Kyodonquaza'], 'dialga|giratina|palkia': ['Paldiatina', 'Paldiatina'],
+  'regice|regirock|registeel': ['Regitrio', 'Regitrio'], 'celebi|jirachi|mew': ['Celemewchi', 'Celemewchi'] };
+function nomTriple(fichier, noms) {
+  const connu = NOMS_TRIPLES[fichier.split('__').slice().sort().join('|')];
+  if (connu) return connu[0];
+  const tiers = (t, i) => t.slice(Math.floor(t.length * i / 3), Math.floor(t.length * (i + 1) / 3));
+  return tiers(noms[0], 0) + tiers(noms[1], 1) + tiers(noms[2], 2);
+}
+function infoFusion(d) {
+  const corpsId = d.fusion.corps.id;
+  const triple = d.fusion.troisieme && symboleOk(d.fusion.troisieme.id) && typeof d.fusion.triple === 'string' && /^[a-z0-9_]{1,130}$/.test(d.fusion.triple) ? d.fusion.triple : null;
+  const cle = `${triple || `${d.id}__${corpsId}`}|${d.shiny ? 1 : 0}`;
+  if (fusionsInfo.has(cle)) return fusionsInfo.get(cle);
+  const tete = infoEspece({ id: d.id, form: d.form, shiny: d.shiny, gender: d.gender });
+  const corps = infoEspece({ id: corpsId, form: d.fusion.corps.form });
+  const troisieme = triple ? infoEspece({ id: d.fusion.troisieme.id, form: d.fusion.troisieme.form }) : null;
+  const fichier = triple || `${d.id}__${corpsId}`;
+  const info = {
+    fusion: true, get id() { return tete.id; }, get connue() { return tete.connue; },
+    // nom et types choisis dans Studio (page Infinite Fusion : Data/configs/plugins/fusions.json)
+    get nom() {
+      const n = this._reglage && this._reglage.nom;
+      if (n && (n.fr || n.en)) return n.fr || n.en;
+      if (triple) { const parEspece = {}; [[d.id, tete], [corpsId, corps], [d.fusion.troisieme.id, troisieme]].forEach(([id, e]) => { parEspece[id] = e.nom; }); return nomTriple(triple, triple.split('__').map((id) => parEspece[id] || id)); }
+      return nomFusion(tete.nom, corps.nom);
+    },
+    get types() {
+      const choisis = this._reglage && this._reglage.types;
+      if (Array.isArray(choisis) && choisis[0]) return [choisis[0], choisis[1] !== choisis[0] ? choisis[1] : null].filter(Boolean);
+      if (triple) {
+        const parEspece = { [d.id]: tete, [corpsId]: corps, [d.fusion.troisieme.id]: troisieme };
+        const liste = triple.split('__').map((id) => parEspece[id]).filter(Boolean);
+        const a = liste[0] ? liste[0].types[0] : tete.types[0];
+        const b = liste.slice(1).map((e) => e.types[0]).find((x) => x && x !== a) || liste.map((e) => e.types[1]).find((x) => x && x !== a);
+        return [a, b].filter(Boolean);
+      }
+      const t1 = tete.types[0];
+      let t2 = corps.types[1] || corps.types[0];
+      if (t2 === t1) t2 = corps.types[0] === t1 ? null : corps.types[0];
+      return [t1, t2].filter(Boolean);
+    },
+    get icone() { return this._icone || tete.icone; },
+    front: `/jeu/graphics/pokedex/pokefront/fusions/${fichier}.png`,
+    frontShiny: `/jeu/graphics/pokedex/pokefrontshiny/fusions/${fichier}.png`
+  };
+  fusionsInfo.set(cle, info);
+  (async () => {
+    const reglages = await lireJson('Data/configs/plugins/fusions.json');
+    const toutes = reglages && reglages.settings && reglages.settings.fusions;
+    if (toutes && typeof toutes[fichier] === 'object') info._reglage = toutes[fichier];
+    for (const url of [d.shiny && `/jeu/graphics/pokedex/pokeicon/fusions/${fichier}_shiny.png`, `/jeu/graphics/pokedex/pokeicon/fusions/${fichier}.png`]) {
+      if (url && await imageExiste(url)) { info._icone = url; break; }
+    }
+    if (d.shiny && !(await imageExiste(info.frontShiny))) info.frontShiny = info.front;
+    redessinerPlus();
+  })();
+  return info;
+}
+const especeEntree = (e) => { const d = pk(e); return d.fusion && d.fusion.corps && symboleOk(d.fusion.corps.id) ? infoFusion(d) : infoEspece(d); };
 
 const FICHIERS_TEXTE = { moves: 100006, items: 100012, abilities: 100004, natures: 100008, types: 100003 };
 const nomsDonnees = new Map();
@@ -594,7 +871,7 @@ const iconeDonnee = (type, s) => (nomsDonnees.get(type + '|' + s) || {}).icone;
 
 let redessin = null;
 function redessinerPlus() {
-  if (!redessin) redessin = setTimeout(() => { redessin = null; dessiner(); if ($('voile-officiel').classList.contains('visible')) dessinerOfficiel(); }, 40);
+  if (!redessin) redessin = setTimeout(() => { redessin = null; dessiner(); if ($('accueil').classList.contains('visible')) ouvrirAccueil(); if ($('resume').classList.contains('visible')) ouvrirResume(); if ($('voile-officiel').classList.contains('visible')) dessinerOfficiel(); }, 40);
 }
 
 const nomAffiche = (e) => pk(e).name || especeEntree(e).nom;
@@ -644,6 +921,7 @@ function rendreCible(el, deposer) {
 
 function dessiner() {
   const ok = !!etat.banque;
+  if (typeof majTitre === 'function') majTitre();
   $('stats').textContent = ok ? `${total()} Pokémon dans la Banque` : '';
   $('etat').textContent = etat.verrou ? 'Lecture seule' : etat.modifie ? 'Changements non enregistrés' : ok ? 'Enregistré' : '';
   $('etat').className = 'etat' + (etat.modifie ? ' modifie' : '');
@@ -659,12 +937,15 @@ function dessiner() {
   $('nav-boites').classList.toggle('actif', etat.vue === 'boites');
   $('nav-dex').classList.toggle('actif', etat.vue === 'dex');
   $('nav-cadeaux').classList.toggle('actif', etat.vue === 'cadeaux');
+  $('nav-sac').classList.toggle('actif', etat.vue === 'sac');
+  $('vue-sac').classList.toggle('active', etat.vue === 'sac');
   $('vue-boites').classList.toggle('active', etat.vue === 'boites');
   $('vue-dex').classList.toggle('active', etat.vue === 'dex');
   $('vue-cadeaux').classList.toggle('active', etat.vue === 'cadeaux');
   if (!ok) return;
   if (etat.vue === 'boites') { dessinerJeu(); dessinerBanque(); dessinerFiche($('fiche'), entreeChoisie()); }
   else if (etat.vue === 'cadeaux') dessinerCadeaux();
+  else if (etat.vue === 'sac') dessinerSac();
   else dessinerDex();
 }
 
@@ -698,7 +979,7 @@ function dessinerJeu() {
       if (parti) { el.classList.add('parti'); el.insertAdjacentHTML('beforeend', '<span class="badge">→</span>'); }
       if (entree.oeuf) el.classList.add('parti');
       if (!parti && !entree.oeuf) rendreGlissable(el, { cote: 'jeu', index: i });
-      el.onclick = () => { etat.choix = { cote: 'jeu', index: i }; dessiner(); };
+      el.onclick = () => cliquerCase({ cote: 'jeu', index: i });
       if (etat.choix && etat.choix.cote === 'jeu' && etat.choix.index === i) el.classList.add('choisie');
     }
     rendreCible(el, deposerVersJeu);
@@ -714,7 +995,7 @@ function dessinerJeu() {
   envois.forEach((envoi, i) => {
     const el = caseEntree(envoi.entree);
     if (etat.choix && etat.choix.cote === 'envoi' && etat.choix.index === i) el.classList.add('choisie');
-    el.onclick = () => { etat.choix = { cote: 'envoi', index: i }; dessiner(); };
+    el.onclick = () => cliquerCase({ cote: 'envoi', index: i });
     rendreGlissable(el, { cote: 'envoi', index: i });
     g.appendChild(el);
   });
@@ -764,7 +1045,7 @@ function dessinerBanque() {
       if (etat.choix && etat.choix.cote === 'banque' && etat.choix.index === i) el.classList.add('choisie');
       rendreGlissable(el, { cote: 'banque', boite: etat.boite, index: i });
     }
-    el.onclick = () => { etat.choix = entree ? { cote: 'banque', index: i } : null; dessiner(); };
+    el.onclick = () => cliquerCase(entree ? { cote: 'banque', index: i } : null);
     rendreCible(el, (source) => deposerVersBanque(source, etat.boite, i));
     grille.appendChild(el);
   });
@@ -835,6 +1116,12 @@ function dessinerFiche(fiche, choisi) {
   bloc.querySelector('.espece').textContent = (info.id < 9999 ? `n° ${String(info.id).padStart(4, '0')} · ` : '') + info.nom + (d.form ? ` (forme ${d.form})` : '');
   haut.appendChild(bloc);
   fiche.appendChild(haut);
+  const boutonResume = document.createElement('button');
+  boutonResume.className = 'btn';
+  boutonResume.style.cssText = 'width:100%;margin:8px 0 2px;background:var(--accent);color:#fff;border-color:var(--accent)';
+  boutonResume.textContent = 'Vérifier le résumé';
+  boutonResume.onclick = ouvrirResume;
+  fiche.appendChild(boutonResume);
   const encart = (classe, texte, bouton) => {
     const el = document.createElement('div');
     el.className = 'encart ' + classe;
@@ -859,6 +1146,7 @@ function dessinerFiche(fiche, choisi) {
   if (d.gigamax) particularites.push('Facteur Gigamax');
   if (Number.isInteger(d.niveau_dynamax)) particularites.push(`Niveau Dynamax ${d.niveau_dynamax}`);
   if (d.tera) particularites.push(`Type Téra : ${d.tera === 'stellar' ? 'Stellaire' : nomDonnee('types', d.tera)}`);
+  if (d.fusion && d.fusion.corps) particularites.push(`Fusion : tête ${infoEspece({ id: d.id, form: d.form }).nom}, corps ${infoEspece({ id: d.fusion.corps.id, form: d.fusion.corps.form }).nom} (N. ${Number(d.fusion.corps.level) || '?'})`);
   if (d.couronne) particularites.push('Couronne de Feuilles');
   else if (Number.isInteger(d.feuilles) && d.feuilles > 0) particularites.push(`Feuilles d'Or : ${d.feuilles} / 5`);
   if (particularites.length) encart('info', particularites.join(' · '));
@@ -942,6 +1230,34 @@ function annulerEnvoi() {
 
 // --- Pokédex global ---------------------------------------------------------------------------------------------
 let national = null;   // [{ id: db_symbol, form, num }]
+// Pokédex du projet (Data/Studio/dex) : [{ fichier, nom, ordre }] ; contenu de chacun : [{ id, form, num }]
+// Pokédex du projet qui ne sont pas proposés dans la Banque
+const DEX_CACHES = ['fossile_pokedex.json', 'neo_dex.json', 'clone_dex.json', 'national_fakedex.json'];
+let listeDex = null;
+const contenusDex = new Map();
+async function chargerListeDex() {
+  if (listeDex) return listeDex;
+  const texte = await fetch('/dex').then((r) => (r.ok ? r.text() : '')).catch(() => '');
+  const noms = await lireTexte(100063);
+  const fichiers = texte.split('\n').map((n) => n.trim()).filter((n) => /^[A-Za-z0-9_-]+\.json$/.test(n) && !DEX_CACHES.includes(n));
+  if (!fichiers.includes('national.json')) fichiers.unshift('national.json');
+  const liste = await Promise.all(fichiers.map(async (fichier) => {
+    const json = await lireJson(`Data/Studio/dex/${fichier}`);
+    if (!json || !Array.isArray(json.creatures)) return null;
+    const index = json.csv ? json.csv.csvTextIndex : null;
+    const nom = (noms && index != null && noms[index]) || joli(fichier.replace(/\.json$/, ''));
+    const depart = Number.isInteger(json.startId) ? json.startId : 1;
+    const decalage = json.creatures[0] && json.creatures[0].dbSymbol === 'missingno' ? depart - 1 : depart;
+    contenusDex.set(fichier, json.creatures.map((c, i) => ({ id: c.dbSymbol, form: c.form || 0, num: i + decalage })).filter((c) => c.id && c.id !== 'missingno'));
+    return { fichier, nom, ordre: fichier === 'national.json' ? -1 : index ?? 999 };
+  }));
+  listeDex = liste.filter((d) => d && contenusDex.get(d.fichier).length).sort((a, b) => a.ordre - b.ordre);
+  const sel = $('dex-liste');
+  sel.innerHTML = '';
+  listeDex.forEach((d) => { const o = document.createElement('option'); o.value = d.fichier; o.textContent = `${d.nom} (${contenusDex.get(d.fichier).length})`; sel.appendChild(o); });
+  sel.value = etat.dex;
+  return listeDex;
+}
 async function chargerNational() {
   if (national) return national;
   const json = await lireJson('Data/Studio/dex/national.json');
@@ -967,17 +1283,20 @@ function registre() {
 const enregistre = (l) => !!l && (l.banque > 0 || l.passe || l.captures.length > 0);
 
 async function dessinerDex() {
-  const liste = await chargerNational();
+  await chargerListeDex();
+  if (!contenusDex.has(etat.dex)) etat.dex = 'national.json';
+  const nationalDex = etat.dex === 'national.json';
+  const liste = nationalDex ? await chargerNational() : contenusDex.get(etat.dex);
   const reg = registre();
   const connus = new Set(liste.map((c) => c.id));
-  const extra = [...reg.keys()].filter((id) => !connus.has(id) && enregistre(reg.get(id))).map((id) => ({ id, form: 0, num: 9999 }));
+  const extra = nationalDex ? [...reg.keys()].filter((id) => !connus.has(id) && enregistre(reg.get(id))).map((id) => ({ id, form: 0, num: 9999 })) : [];
   const toutes = liste.concat(extra);
   const nbEnr = liste.filter((c) => enregistre(reg.get(c.id))).length;
   $('dex-compte').textContent = `Enregistrés : ${nbEnr} / ${liste.length}`;
   $('dex-jauge').style.width = `${liste.length ? (100 * nbEnr) / liste.length : 0}%`;
   document.querySelectorAll('.filtres button').forEach((b) => b.classList.toggle('actif', b.dataset.filtre === etat.dexFiltre));
   // nom : celui de la fiche de l'espèce (l'ordre du Pokédex du projet n'est pas forcément celui des numéros d'espèce)
-  const nomEspece = (c) => infoEspece({ id: c.id, form: c.form }).nom;
+  const nomEspece = (c) => { const i = infoEspece({ id: c.id, form: c.form }); return i.nomForme || i.nom; };
   const filtrees = toutes.filter((c) => {
     const ok = enregistre(reg.get(c.id));
     if (etat.dexFiltre === 'enregistres' && !ok) return false;
@@ -998,43 +1317,317 @@ async function dessinerDex() {
     const ok = enregistre(l);
     const vu = ok || (l && l.vus.length > 0);
     const carte = document.createElement('div');
-    carte.className = 'carte' + (ok ? '' : ' manquant') + (etat.dexChoix === c.id ? ' choisie' : '');
-    if (vu) carte.appendChild(icone(infoEspece({ id: c.id, form: c.form }), '', !ok));
-    else { const rond = document.createElement('div'); rond.className = 'rond'; rond.textContent = '?'; carte.appendChild(rond); }
+    carte.className = 'carte' + (ok ? '' : ' manquant') + (etat.dexChoix === `${c.id}|${c.form}` ? ' choisie' : '');
+    // icône dans la grille (le sprite de face n'apparaît que dans la page de l'espèce choisie)
+    const infoC = infoEspece({ id: c.id, form: c.form });
+    if (vu || infoC.icone) {
+      const ic = icone(infoC, '', vu && !ok);
+      if (!vu) ic.classList.add('ombre');
+      carte.appendChild(ic);
+    } else { const rond = document.createElement('div'); rond.className = 'rond'; rond.textContent = '?'; carte.appendChild(rond); }
     carte.insertAdjacentHTML('beforeend', `<div class="num">${c.num < 9999 ? String(c.num).padStart(4, '0') : '----'}</div><div class="nom"></div>${ok ? '<span class="coche">✓</span>' : ''}${l && l.banque ? `<span class="nb">×${l.banque}</span>` : ''}`);
     carte.querySelector('.nom').textContent = vu ? nomEspece(c) : '???';
-    carte.onclick = () => { etat.dexChoix = c.id; dessinerDex(); };
+    carte.onclick = () => { etat.dexChoix = `${c.id}|${c.form}`; etat.dexForme = c.form; dessinerDex(); };
     frag.appendChild(carte);
   });
   grille.appendChild(frag);
   if (!filtrees.length) grille.innerHTML = '<p class="note" style="grid-column:1/-1">Aucune espèce.</p>';
-  dessinerFicheDex(reg, toutes.find((c) => c.id === etat.dexChoix), nomEspece);
+  // espèce choisie (clé « id|forme ») ; venue d'une évolution absente de ce Pokédex : numéro du Pokédex National
+  let choisie = null;
+  if (etat.dexChoix) {
+    const [idChoix, formeChoix] = etat.dexChoix.split('|');
+    choisie = toutes.find((c) => c.id === idChoix && c.form === Number(formeChoix)) || toutes.find((c) => c.id === idChoix);
+    if (!choisie) {
+      const nat = (await chargerNational()).find((c) => c.id === idChoix);
+      choisie = { id: idChoix, form: Number(formeChoix) || 0, num: nat ? nat.num : 9999 };
+    }
+  }
+  dessinerFicheDex(reg, choisie, nomEspece);
 }
 
+// Sprite (face) d'une espèce, avec l'icône si l'image manque
+function spriteDex(url, info, classe) {
+  const img = document.createElement('img');
+  img.className = 'sprite ' + (classe || '');
+  img.loading = 'lazy';
+  img.alt = '';
+  img.onerror = () => { img.onerror = null; if (info && info.icone) img.src = info.icone; else img.style.visibility = 'hidden'; };
+  img.onload = () => recadrer(img, url);
+  img.src = url;
+  return img;
+}
+
+// Les images de face (96 × 96) laissent beaucoup de vide autour des petits Pokémon : on agrandit la partie utile
+// (carré autour des pixels visibles, calculé une fois par image)
+const cadrages = new Map();
+function recadrer(img, url) {
+  if (img.src.indexOf(url) < 0 || !('objectViewBox' in img.style)) return;
+  if (!cadrages.has(url)) {
+    let valeur = '';
+    try {
+      const w = img.naturalWidth, h = img.naturalHeight;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0);
+      const px = ctx.getImageData(0, 0, w, h).data;
+      let x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 >= 0) {
+        const cote = Math.min(w, h, Math.max(x1 - x0 + 1, y1 - y0 + 1) + 6);
+        const cx = Math.round((x0 + x1 + 1) / 2), cy = Math.round((y0 + y1 + 1) / 2);
+        const gauche = Math.max(0, Math.min(w - cote, cx - Math.round(cote / 2)));
+        const haut = Math.max(0, Math.min(h - cote, cy - Math.round(cote / 2)));
+        valeur = `inset(${haut}px ${w - gauche - cote}px ${h - haut - cote}px ${gauche}px)`;
+      }
+    } catch (e) { valeur = ''; }
+    cadrages.set(url, valeur);
+  }
+  img.style.objectViewBox = cadrages.get(url);
+}
+
+// --- Page du Pokédex -------------------------------------------------------------------------------------------
+const COULEURS_TYPES = { normal: '#a8a77a', fire: '#ee8130', water: '#6390f0', electric: '#d7b71c', grass: '#7ac74c', ice: '#76c9c6',
+  fighting: '#c22e28', poison: '#a33ea1', ground: '#d6b552', flying: '#a98ff3', psychic: '#f95587', bug: '#a6b91a', rock: '#b6a136',
+  ghost: '#735797', dragon: '#6f35fc', dark: '#705746', steel: '#a2a2c0', fairy: '#d685ad' };
+const GROUPES_OEUF = ['', 'Monstre', 'Aquatique 1', 'Insectoïde', 'Volant', 'Terrestre', 'Féerique', 'Végétal', 'Humanoïde', 'Aquatique 3',
+  'Minéral', 'Amorphe', 'Aquatique 2', 'Métamorph', 'Draconique', 'Inconnu'];
+const COURBES_EXP = ['Rapide', 'Moyenne', 'Lente', 'Parabolique', 'Erratique', 'Fluctuante'];
+const STATS_DEX = [['baseHp', 'PV'], ['baseAtk', 'Attaque'], ['baseDfe', 'Défense'], ['baseAts', 'Att. Spé.'], ['baseDfs', 'Déf. Spé.'], ['baseSpd', 'Vitesse']];
+const STATS_EV = [['evHp', 'PV'], ['evAtk', 'Attaque'], ['evDfe', 'Défense'], ['evAts', 'Att. Spé.'], ['evDfs', 'Déf. Spé.'], ['evSpd', 'Vitesse']];
+
+// Texte d'une condition d'évolution
+function conditionEvo(k) {
+  const v = k.value;
+  switch (k.type) {
+    case 'minLevel': return `N. ${v}`;
+    case 'stone': return nomDonnee('items', v);
+    case 'itemHold': return `en tenant ${nomDonnee('items', v)}`;
+    case 'trade': return 'Échange';
+    case 'tradeWith': return `Échange contre ${infoEspece({ id: v }).nom}`;
+    case 'minLoyalty': return 'Bonheur';
+    case 'dayNight': return ['le jour', 'la nuit', 'le matin', 'le soir'][v] || 'selon l\'heure';
+    case 'gender': return v === 1 ? 'mâle' : v === 2 ? 'femelle' : '';
+    case 'skill1': return `en connaissant ${nomDonnee('moves', v)}`;
+    case 'weather': return `par ${({ rain: 'temps de pluie', sunny: 'grand soleil', hail: 'grêle', snow: 'neige', fog: 'brouillard', sandstorm: 'tempête de sable' })[v] || v}`;
+    case 'maps': return 'à un endroit précis';
+    case 'func': return 'condition spéciale';
+    default: return k.type;
+  }
+}
+
+// Chaîne d'évolution à partir du bébé de l'espèce : [{ id, form, depuis: [conditions] }] par étape
+async function chaineEvo(json, forme) {
+  const racine = forme.babyDbSymbol && forme.babyDbSymbol !== '__undef__' ? forme.babyDbSymbol : json.dbSymbol;
+  const etapes = [];
+  const vus = new Set();
+  let niveau = [{ id: racine, form: forme.babyForm || 0, conditions: null }];
+  while (niveau.length && etapes.length < 4) {
+    etapes.push(niveau);
+    const suivant = [];
+    for (const n of niveau) {
+      if (vus.has(n.id)) continue;
+      vus.add(n.id);
+      const j = await lireJson(`Data/Studio/pokemon/${n.id}.json`);
+      const f = j && ((j.forms || []).find((x) => x.form === n.form) || (j.forms || [])[0]);
+      for (const e of (f && f.evolutions) || []) {
+        if (!symboleOk(e.dbSymbol) || (e.conditions || []).some((k) => k.type === 'gemme')) continue;
+        suivant.push({ id: e.dbSymbol, form: e.form || 0, conditions: e.conditions || [] });
+      }
+    }
+    niveau = suivant;
+  }
+  // Méga-Évolutions (condition « gemme ») de l'espèce affichée
+  const megas = ((forme.evolutions || []).filter((e) => (e.conditions || []).some((k) => k.type === 'gemme')))
+    .map((e) => ({ id: e.dbSymbol, form: e.form || 0, gemme: e.conditions.find((k) => k.type === 'gemme').value }));
+  return { etapes, megas };
+}
+
+let ficheDexJeton = 0;
 function dessinerFicheDex(reg, c, nomEspece) {
   const fiche = $('dex-fiche');
-  fiche.innerHTML = '';
   if (!c) { fiche.innerHTML = '<p class="rien">Choisis une espèce.</p>'; return; }
+  const jeton = ++ficheDexJeton;
+  construireFicheDex(reg, c, nomEspece).then((page) => {
+    if (jeton !== ficheDexJeton || !page) return;
+    const defil = fiche.dataset.espece === c.id ? fiche.scrollTop : 0;
+    fiche.innerHTML = '';
+    fiche.appendChild(page);
+    fiche.dataset.espece = c.id;
+    fiche.scrollTop = defil;
+  });
+}
+
+async function construireFicheDex(reg, c, nomEspece) {
   const l = reg.get(c.id) || { banque: 0, passe: false, captures: [], vus: [] };
   const ok = enregistre(l);
   const vu = ok || l.vus.length > 0;
-  const info = infoEspece({ id: c.id, form: c.form });
-  const haut = document.createElement('div');
-  haut.className = 'grand';
-  haut.appendChild(vu ? icone(info, '', !ok) : Object.assign(document.createElement('div'), { className: 'lettres', textContent: '?' }));
-  const bloc = document.createElement('div');
-  bloc.innerHTML = '<h3></h3><div class="espece"></div><div class="types"></div>';
-  bloc.querySelector('h3').textContent = vu ? nomEspece(c) : '???';
-  bloc.querySelector('.espece').textContent = c.num < 9999 ? `n° ${String(c.num).padStart(4, '0')}` : 'Hors du Pokédex de ce projet';
-  if (vu) info.types.forEach((t) => { const s = document.createElement('span'); s.className = 'tag'; s.textContent = nomDonnee('types', t); bloc.querySelector('.types').appendChild(s); });
-  haut.appendChild(bloc);
-  fiche.appendChild(haut);
-  const titre = (t) => { const h = document.createElement('h4'); h.textContent = t; fiche.appendChild(h); };
-  titre('Banque');
+  const json = await lireJson(`Data/Studio/pokemon/${c.id}.json`);
+  const formes = (json && json.forms) || [];
+  if (etat.dexForme == null || !formes.some((f) => f.form === etat.dexForme)) etat.dexForme = c.form || 0;
+  const forme = formes.find((f) => f.form === etat.dexForme) || formes[0] || {};
+  const info = infoEspece({ id: c.id, form: forme.form || 0, shiny: etat.dexShiny });
+  const [categories, descriptions] = await Promise.all([lireTexte(100001), lireTexte(100002)]);
+  const page = document.createElement('div');
+  page.className = 'page-dex';
+
+  // Scène : sprite de face sur la couleur des types
+  const scene = document.createElement('div');
+  scene.className = 'scene';
+  const types = [forme.type1, forme.type2].filter((t) => t && t !== '__undef__');
+  if (vu && types.length) {
+    scene.style.setProperty('--type1', COULEURS_TYPES[types[0]] || 'var(--accent)');
+    scene.style.setProperty('--type2', COULEURS_TYPES[types[1] || types[0]] || 'var(--accent2)');
+  }
+  const r = forme.resources || {};
+  const urlFace = etat.dexShiny && r.frontShiny ? `/jeu/graphics/pokedex/pokefrontshiny/${r.frontShiny}.png` : r.front ? `/jeu/graphics/pokedex/pokefront/${r.front}.png` : null;
+  if (urlFace) scene.appendChild(spriteDex(urlFace, info, vu ? '' : 'ombre'));
+  else scene.appendChild(vu ? icone(info) : Object.assign(document.createElement('div'), { className: 'lettres', textContent: '?' }));
+  scene.insertAdjacentHTML('beforeend', `<span class="num">${c.num < 9999 ? 'n° ' + String(c.num).padStart(4, '0') : 'Hors Pokédex'}</span><div class="outils"></div>`);
+  if (vu && r.frontShiny) {
+    const b = document.createElement('button');
+    b.textContent = '★ Chromatique';
+    b.className = etat.dexShiny ? 'actif' : '';
+    b.onclick = () => { etat.dexShiny = !etat.dexShiny; dessinerDex(); };
+    scene.querySelector('.outils').appendChild(b);
+  }
+  if (json && r.cry) {
+    const b = document.createElement('button');
+    b.textContent = '♪ Cri';
+    b.onclick = () => { const a = new Audio(`/jeu/audio/se/cries/${r.cry}`); a.volume = 0.6; a.play().catch(() => toast('Cri introuvable')); };
+    if (vu) scene.querySelector('.outils').appendChild(b);
+  }
+  page.appendChild(scene);
+
+  // Nom, catégorie, types
+  const titre = document.createElement('div');
+  titre.className = 'titre';
+  titre.innerHTML = '<h3></h3><span class="categorie"></span>';
+  titre.querySelector('h3').textContent = vu ? nomEspece({ id: c.id, form: forme.form || 0 }) : '???';
+  titre.querySelector('.categorie').textContent = vu && json && categories ? categories[json.id] || '' : '';
+  page.appendChild(titre);
+  const tagsTypes = document.createElement('div');
+  if (vu) types.forEach((t) => {
+    const sp = document.createElement('span');
+    sp.className = 'tag';
+    sp.style.cssText = `background:${COULEURS_TYPES[t] || ''};color:#fff;border-color:transparent;padding-left:6px`;
+    const mini = pastilleType(t, 'pastille-mini');
+    mini.style.background = 'transparent';
+    sp.appendChild(mini);
+    sp.appendChild(document.createTextNode(nomDonnee('types', t)));
+    tagsTypes.appendChild(sp);
+  });
+  page.appendChild(tagsTypes);
+
+  // Formes
+  if (vu && formes.length > 1) {
+    const f = document.createElement('div');
+    f.className = 'formes';
+    const nomsFormes = await lireTexte(100067);
+    formes.forEach((x, i) => {
+      const b = document.createElement('button');
+      const nomF = x.form !== 0 && x.formTextId && nomsFormes ? nomsFormes[x.formTextId.name] : '';
+      b.textContent = i === 0 ? 'Forme normale' : nomF || `Forme ${x.form}`;
+      b.className = x.form === forme.form ? 'actif' : '';
+      b.onclick = () => { etat.dexForme = x.form; dessinerDex(); };
+      f.appendChild(b);
+    });
+    page.appendChild(f);
+  }
+
+  const sousTitre = (t) => { const h = document.createElement('h4'); h.textContent = t; page.appendChild(h); };
+  if (vu && json) {
+    let desc = descriptions && descriptions[json.id];
+    if ((forme.form || 0) !== 0 && forme.formTextId && forme.formTextId.description) {
+      const descFormes = await lireTexte(100068);
+      if (descFormes && descFormes[forme.formTextId.description]) desc = descFormes[forme.formTextId.description];
+    }
+    if (desc) { const d = document.createElement('p'); d.className = 'desc'; d.textContent = desc; page.appendChild(d); }
+    const mesures = document.createElement('div');
+    mesures.className = 'mesures';
+    const pc = (v) => `${(+Number(v).toFixed(1)).toLocaleString('fr-FR')} %`;
+    const sexe = forme.femaleRate < 0 ? 'Asexué' : `♂ ${pc(100 - forme.femaleRate)} ♀ ${pc(forme.femaleRate)}`;
+    mesures.innerHTML = `<div>Taille<b>${Number(forme.height || 0).toLocaleString('fr-FR')} m</b></div><div>Poids<b>${Number(forme.weight || 0).toLocaleString('fr-FR')} kg</b></div><div>Sexe<b style="font-size:11.5px;white-space:nowrap">${sexe}</b></div>`;
+    page.appendChild(mesures);
+  }
+
+  if (ok && json) {
+    // Talents
+    sousTitre('Talents');
+    const tal = document.createElement('div');
+    const [t1, t2, tc] = forme.abilities || [];
+    [...new Set([t1, t2].filter((t) => t && t !== '__undef__'))].forEach((t) => { const sp = document.createElement('span'); sp.className = 'tag'; sp.textContent = nomDonnee('abilities', t); tal.appendChild(sp); });
+    if (tc && tc !== '__undef__' && tc !== t1 && tc !== t2) { const sp = document.createElement('span'); sp.className = 'tag'; sp.textContent = nomDonnee('abilities', tc); sp.insertAdjacentHTML('beforeend', '<span class="cache">caché</span>'); tal.appendChild(sp); }
+    page.appendChild(tal);
+
+    // Statistiques de base
+    sousTitre('Statistiques de base');
+    let total = 0;
+    STATS_DEX.forEach(([cle, nom]) => {
+      const v = Number(forme[cle]) || 0;
+      total += v;
+      const ligne = document.createElement('div');
+      ligne.className = 'stat';
+      ligne.innerHTML = `<span>${nom}</span><div class="jauge"><i class="${v >= 100 ? 'haut' : v >= 60 ? '' : v >= 40 ? 'bas' : 'faible'}" style="width:${Math.min(100, (v / 180) * 100)}%"></i></div><b>${v}</b>`;
+      page.appendChild(ligne);
+    });
+    page.insertAdjacentHTML('beforeend', `<div class="total">Total : <b>${total}</b></div>`);
+
+    // Évolutions
+    const { etapes, megas } = await chaineEvo(json, forme);
+    if (etapes.length > 1 || megas.length) {
+      sousTitre('Évolutions');
+      const evos = document.createElement('div');
+      evos.className = 'evos';
+      etapes.forEach((niveau, i) => {
+        const groupe = document.createElement('div');
+        groupe.style.cssText = 'display:flex;flex-direction:column;gap:2px';
+        niveau.forEach((n) => {
+          const ligne = document.createElement('div');
+          ligne.style.cssText = 'display:flex;align-items:center;gap:2px';
+          if (i > 0) {
+            const fl = document.createElement('div');
+            fl.className = 'fleche';
+            fl.textContent = '→ ' + ([...new Set(n.conditions.map(conditionEvo).filter(Boolean))].join(', ') || '?');
+            ligne.appendChild(fl);
+          }
+          ligne.appendChild(caseEvo(n, c.id, reg));
+          groupe.appendChild(ligne);
+        });
+        evos.appendChild(groupe);
+      });
+      page.appendChild(evos);
+      if (megas.length) {
+        const m = document.createElement('div');
+        m.className = 'evos';
+        megas.forEach((n) => {
+          m.insertAdjacentHTML('beforeend', `<div class="fleche">→ Méga-Évolution (${nomDonnee('items', n.gemme)})</div>`);
+          m.appendChild(caseEvo(n, c.id, reg));
+        });
+        page.appendChild(m);
+      }
+    }
+
+    // Autres informations
+    sousTitre('Informations');
+    const dl = document.createElement('dl');
+    const ev = STATS_EV.filter(([cle]) => Number(forme[cle]) > 0).map(([cle, nom]) => `${forme[cle]} ${nom}`).join(', ') || '—';
+    const groupes = (forme.breedGroups || []).map((g) => GROUPES_OEUF[g] || g).filter(Boolean).join(', ') || '—';
+    [['Taux de capture', forme.catchRate], ['Bonheur de base', forme.baseLoyalty], ['Exp. de base', forme.baseExperience],
+      ['Courbe d\'exp.', COURBES_EXP[forme.experienceType] || '—'], ['EV donnés', ev], ['Groupes d\'Œufs', groupes],
+      ['Éclosion', forme.hatchSteps ? `${Number(forme.hatchSteps).toLocaleString('fr-FR')} pas` : '—']]
+      .forEach(([k, v]) => { dl.insertAdjacentHTML('beforeend', '<dt></dt><dd></dd>'); dl.lastElementChild.previousElementSibling.textContent = k; dl.lastElementChild.textContent = v == null ? '—' : String(v); });
+    page.appendChild(dl);
+  } else if (vu) {
+    page.insertAdjacentHTML('beforeend', '<p class="note" style="margin-top:10px">Capture-le ou dépose-le dans la Banque pour voir ses talents, ses statistiques et ses évolutions.</p>');
+  }
+
+  // Banque et parties
+  sousTitre('Banque');
   const p = document.createElement('div');
   p.style.fontSize = '13px';
   p.textContent = l.banque ? `${l.banque} dans la Banque` : l.passe ? 'Déjà passé par la Banque' : 'Jamais déposé dans la Banque';
-  fiche.appendChild(p);
+  page.appendChild(p);
   if (l.banque) {
     const liens = document.createElement('div');
     liens.className = 'liens';
@@ -1046,20 +1639,36 @@ function dessinerFicheDex(reg, c, nomEspece) {
       bt.onclick = () => { etat.vue = 'boites'; etat.boite = bi; etat.choix = { cote: 'banque', index: i }; dessiner(); };
       liens.appendChild(bt);
     }));
-    fiche.appendChild(liens);
+    page.appendChild(liens);
   }
-  titre('Capturé dans');
+  sousTitre('Capturé dans');
   const cap = document.createElement('div');
-  if (l.captures.length) [...new Set(l.captures)].forEach((n) => { const s = document.createElement('span'); s.className = 'tag'; s.textContent = n; cap.appendChild(s); });
+  if (l.captures.length) [...new Set(l.captures)].forEach((n) => { const sp = document.createElement('span'); sp.className = 'tag'; sp.textContent = n; cap.appendChild(sp); });
   else cap.innerHTML = '<span style="color:var(--doux);font-size:13px">Aucune partie</span>';
-  fiche.appendChild(cap);
+  page.appendChild(cap);
   const vusSeul = [...new Set(l.vus)].filter((n) => !l.captures.includes(n));
   if (vusSeul.length) {
-    titre('Vu dans');
+    sousTitre('Vu dans');
     const v = document.createElement('div');
-    vusSeul.forEach((n) => { const s = document.createElement('span'); s.className = 'tag'; s.textContent = n; v.appendChild(s); });
-    fiche.appendChild(v);
+    vusSeul.forEach((n) => { const sp = document.createElement('span'); sp.className = 'tag'; sp.textContent = n; v.appendChild(sp); });
+    page.appendChild(v);
   }
+  return page;
+}
+
+// Une espèce dans la chaîne d'évolution (cliquer : l'afficher dans le Pokédex)
+function caseEvo(n, actuel, reg) {
+  const l = reg.get(n.id);
+  const vu = enregistre(l) || (l && l.vus.length > 0);
+  const info = infoEspece({ id: n.id, form: n.form });
+  const el = document.createElement('div');
+  el.className = 'evo' + (n.id === actuel ? ' ici' : '');
+  if (info.front) el.appendChild(spriteDex(info.front, info, vu ? '' : 'ombre'));
+  else el.appendChild(icone(info, '', !vu));
+  el.insertAdjacentHTML('beforeend', '<span></span>');
+  el.lastChild.textContent = vu ? info.nomForme || info.nom : '???';
+  el.onclick = () => { etat.dexChoix = `${n.id}|${n.form}`; etat.dexForme = n.form; dessinerDex(); };
+  return el;
 }
 
 // --- Bandeau, messages ------------------------------------------------------------------------------------------
@@ -1354,6 +1963,108 @@ const dateFr = (d) => (d ? d.split('-').reverse().join('/') : '');
 let codesVus = new Set();   // cadeaux à code révélés pendant cette session
 let cadeauChoisi = null;
 
+
+// ---------------------------------------------------------------------------
+// Onglet Sac : objets d'une partie (Sac et PC des objets, d'après sa dernière sauvegarde) et objets des cadeaux
+// qui attendent d'être récupérés dans un jeu (appli Cadeau Mystère)
+// ---------------------------------------------------------------------------
+const sac = { jeu: null, poche: 'tout', choix: null };
+const descriptionsObjets = new Map();
+function descriptionObjet(symbole) {
+  if (!symboleOk(symbole)) return '';
+  if (descriptionsObjets.has(symbole)) return descriptionsObjets.get(symbole);
+  descriptionsObjets.set(symbole, '');
+  lireJson(`Data/Studio/items/${symbole}.json`).then(async (json) => {
+    if (!json) return;
+    const textes = await lireTexte(100013);
+    if (textes && textes[json.id]) { descriptionsObjets.set(symbole, textes[json.id]); if (etat.vue === 'sac') dessinerSac(); }
+  });
+  return '';
+}
+function objetsAttenteTotal() {
+  const total = new Map();
+  objetsEnAttente().forEach((c) => (c.objets || []).forEach((o) => { if (symboleOk(o.id)) total.set(o.id, (total.get(o.id) || 0) + (Number(o.nombre) || 1)); }));
+  return total;
+}
+function carteObjet(id, nombre, classe) {
+  const el = document.createElement('div');
+  el.className = 'objet' + (classe ? ' ' + classe : '') + (sac.choix === id ? ' choisi' : '');
+  const nom = nomDonnee('items', id);
+  const img = iconeDonnee('items', id);
+  el.innerHTML = img ? `<img src="${img}" alt="">` : '<i class="vide"></i>';
+  const b = document.createElement('b'); b.textContent = nom; el.appendChild(b);
+  el.insertAdjacentHTML('beforeend', `<span>x${nombre}</span>`);
+  el.onclick = () => { sac.choix = id; dessinerSac(); };
+  return el;
+}
+function dessinerSac() {
+  const choix = $('sac-jeu');
+  const jeux = etat.jeux || [];
+  if (!jeux.some((j) => j.cle === sac.jeu)) sac.jeu = (jeux.find((j) => j.cle === etat.jeu) || jeux[0] || {}).cle || null;
+  choix.innerHTML = '';
+  jeux.forEach((j) => { const o = document.createElement('option'); o.value = j.cle; o.textContent = nomJeu(j); o.selected = j.cle === sac.jeu; choix.appendChild(o); });
+  if (!jeux.length) { const o = document.createElement('option'); o.textContent = 'Aucune partie'; choix.appendChild(o); }
+  choix.disabled = !jeux.length;
+  const jeu = jeux.find((j) => j.cle === sac.jeu) || null;
+  const contenuSac = jeu && Array.isArray(jeu.sac) ? jeu.sac.filter((o) => o && symboleOk(o.id)) : [];
+  const pc = jeu && Array.isArray(jeu.pc_objets) ? jeu.pc_objets.filter((o) => o && symboleOk(o.id)) : [];
+  const attente = objetsAttenteTotal();
+  const poches = (jeu && jeu.poches) || {};
+  // filtres
+  const filtres = $('sac-poches');
+  filtres.innerHTML = '';
+  const ajouterFiltre = (cle, texte) => {
+    const b = document.createElement('button');
+    b.textContent = texte;
+    b.className = sac.poche === cle ? 'actif' : '';
+    b.onclick = () => { sac.poche = cle; dessinerSac(); };
+    filtres.appendChild(b);
+  };
+  ajouterFiltre('tout', 'Tout');
+  [...new Set(contenuSac.map((o) => String(o.poche)))].forEach((p) => ajouterFiltre('poche' + p, poches[p] || `Poche ${p}`));
+  if (pc.length) ajouterFiltre('pc', 'PC des objets');
+  if (attente.size) ajouterFiltre('attente', 'Cadeaux en attente');
+  // contenu
+  const grille = $('sac-grille');
+  grille.innerHTML = '';
+  const section = (titre, liste, classe) => {
+    if (!liste.length) return;
+    grille.insertAdjacentHTML('beforeend', `<h4></h4>`);
+    grille.lastElementChild.textContent = titre;
+    liste.forEach(([id, n]) => grille.appendChild(carteObjet(id, n, classe)));
+  };
+  const voir = (cle) => sac.poche === 'tout' || sac.poche === cle;
+  [...new Set(contenuSac.map((o) => String(o.poche)))].forEach((p) => {
+    if (voir('poche' + p)) section(`Sac · ${poches[p] || 'Poche ' + p}`, contenuSac.filter((o) => String(o.poche) === p).map((o) => [o.id, o.nombre]));
+  });
+  if (voir('pc')) section('PC des objets', pc.map((o) => [o.id, o.nombre]));
+  if (voir('attente')) section('Cadeaux en attente (à récupérer dans un jeu, appli Cadeau Mystère)', [...attente.entries()], 'attente');
+  if (!grille.children.length) {
+    grille.innerHTML = jeu && !Array.isArray(jeu.sac)
+      ? '<p class="note">Cette partie n’a pas encore envoyé son Sac : sauvegarde-la une fois dans le jeu (version récente du plugin « banque »).</p>'
+      : '<p class="note">Aucun objet.</p>';
+  }
+  const totalSac = contenuSac.reduce((n, o) => n + (Number(o.nombre) || 0), 0);
+  $('sac-note').textContent = jeu ? `${contenuSac.length} objet${contenuSac.length > 1 ? 's' : ''} différents (${totalSac} en tout)` + (jeu.argent !== undefined ? ` · ${Number(jeu.argent).toLocaleString('fr-FR')} ₽` : '') : '';
+  // fiche
+  const fiche = $('sac-fiche');
+  fiche.innerHTML = '';
+  if (!sac.choix) { fiche.innerHTML = '<p class="note" style="padding:14px">Choisis un objet pour voir sa description.</p>'; return; }
+  const id = sac.choix;
+  const corps = document.createElement('div');
+  corps.className = 'fiche-objet';
+  const img = iconeDonnee('items', id);
+  if (img) corps.insertAdjacentHTML('beforeend', `<img class="grande" src="${img}" alt="">`);
+  const h = document.createElement('h3'); h.style.margin = '0'; h.textContent = nomDonnee('items', id); corps.appendChild(h);
+  const d = document.createElement('p'); d.className = 'note'; d.style.margin = '0'; d.textContent = descriptionObjet(id) || ''; corps.appendChild(d);
+  const ligne = (titre, n) => { if (!n) return; const l = document.createElement('div'); l.className = 'ligne'; l.innerHTML = '<span></span><b></b>'; l.firstChild.textContent = titre; l.lastChild.textContent = `x${n}`; corps.appendChild(l); };
+  ligne('Dans le Sac', contenuSac.filter((o) => o.id === id).reduce((n, o) => n + (Number(o.nombre) || 0), 0));
+  ligne('Dans le PC des objets', pc.filter((o) => o.id === id).reduce((n, o) => n + (Number(o.nombre) || 0), 0));
+  ligne('En attente (cadeaux)', attente.get(id) || 0);
+  const code = document.createElement('p'); code.className = 'note'; code.style.margin = '0'; code.textContent = id; corps.appendChild(code);
+  fiche.appendChild(corps);
+}
+
 function dessinerCadeaux() {
   const liste = $('cadeaux-liste');
   liste.innerHTML = '';
@@ -1512,6 +2223,301 @@ async function validerCode() {
   dessiner();
 }
 
+// --- Interface façon Pokémon HOME : titre, horloge, choix du jeu, résumé ------------------------------------------
+const TITRES_PAGES = { boites: 'Boîtes', dex: 'Pokédex', cadeaux: 'Cadeaux Mystère' };
+function majTitre() {
+  const t = $('resume').classList.contains('visible') ? 'Vérifier le résumé' : $('accueil').classList.contains('visible') ? 'Pokémon' : TITRES_PAGES[etat.vue] || 'Banque';
+  $('titre-page').textContent = t;
+  const j = jeuActuel && jeuActuel();
+  const lettre = ((j && j.dresseur) || 'B').trim().charAt(0).toUpperCase();
+  $('avatar').textContent = etat.sansJeu ? 'B' : lettre;
+}
+function majHorloge() {
+  const d = new Date();
+  $('horloge').textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+majHorloge();
+setInterval(majHorloge, 15000);
+
+// Écran de départ : choisir un jeu à synchroniser, ou la Banque seule
+function ouvrirAccueil() {
+  const tuiles = $('accueil-tuiles');
+  tuiles.innerHTML = '';
+  const dresseurs = [...new Set(etat.jeux.map((j) => j.dresseur).filter(Boolean))];
+  $('accueil-joueur').textContent = dresseurs.join(' · ') || 'Dresseur';
+  $('accueil-avatar').textContent = (dresseurs[0] || 'D').charAt(0).toUpperCase();
+  etat.jeux.forEach((j) => {
+    const t = document.createElement('div');
+    t.className = 'tuile' + (!etat.sansJeu && etat.jeu === j.cle ? ' choisi' : '');
+    t.title = nomJeu(j) + (j.date ? `\nSauvegardé le ${new Date(j.date * 1000).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}` : '');
+    const image = iconeJeu(j);
+    if (image) {
+      t.classList.add('avec-icone');
+      t.innerHTML = '<span class="fond"></span><img class="icone-jeu" alt=""><b></b>';
+      t.querySelector('img').src = image;
+      t.querySelector('img').onerror = () => { t.querySelector('img').remove(); };
+    } else {
+      t.innerHTML = '<span class="fond"></span><div class="equipe"></div><b></b>';
+      (j.equipe || []).slice(0, 6).forEach((e) => t.querySelector('.equipe').appendChild(icone(especeEntree(e))));
+    }
+    t.querySelector('b').textContent = `${j.jeu_nom || j.jeu}\n${j.sauvegarde || ''}`;
+    t.querySelector('b').style.whiteSpace = 'pre-line';
+    t.onclick = () => choisirJeuAccueil(j.cle);
+    tuiles.appendChild(t);
+  });
+  $('accueil-note').textContent = etat.jeux.length ? '' : 'Aucun jeu pour le moment : sauvegarde une partie d\'un jeu qui a le plugin « banque ».';
+  $('accueil').classList.add('visible');
+  majTitre();
+}
+// Icône d'un jeu : celle que le jeu met dans sa copie (plugin banque), sinon l'icône du projet pour Pokémon Journey
+function iconeJeu(j) {
+  if (typeof j.icone === 'string' && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(j.icone)) return j.icone;
+  if (j.jeu === 'pokemon_journey') return '/jeu/project_icon.png';
+  return null;
+}
+function fermerAccueil() { $('accueil').classList.remove('visible'); majTitre(); }
+function choisirJeuAccueil(cle) {
+  etat.sansJeu = !cle;
+  document.body.classList.toggle('sans-jeu', etat.sansJeu);
+  if (cle) { etat.jeu = cle; etat.vueJeu = -1; }
+  etat.choix = null;
+  etat.vue = 'boites';
+  fermerAccueil();
+  dessiner();
+}
+$('accueil-sans').onclick = () => choisirJeuAccueil(null);
+$('avatar').onclick = ouvrirAccueil;
+$('pied-jeu').onclick = ouvrirAccueil;
+
+// --- Résumé d'un Pokémon -----------------------------------------------------------------------------------------
+const JUGEMENTS = [[31, 'Exceptionnel'], [30, 'Fantastique'], [26, 'Très bien'], [16, 'Assez bien'], [1, 'Pas mal'], [0, 'Pas terrible']];
+const jugement = (v) => (JUGEMENTS.find(([min]) => (Number(v) || 0) >= min) || JUGEMENTS[5])[1];
+const ABREV_TYPES = { normal: 'NOR', fire: 'FEU', water: 'EAU', electric: 'ÉLE', grass: 'PLA', ice: 'GLA', fighting: 'COM', poison: 'POI', ground: 'SOL',
+  flying: 'VOL', psychic: 'PSY', bug: 'INS', rock: 'ROC', ghost: 'SPE', dragon: 'DRA', dark: 'TÉN', steel: 'ACI', fairy: 'FÉE' };
+// Symboles des types (24 × 24, blanc sur la couleur du type)
+const SYMBOLES_TYPES = {
+  normal: '<circle cx="12" cy="12" r="7" fill="none" stroke="#fff" stroke-width="3"/>',
+  fire: '<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z" fill="#fff"/>',
+  water: '<path d="M12 2.5c3 4.5 6.5 8.5 6.5 12a6.5 6.5 0 0 1-13 0c0-3.5 3.5-7.5 6.5-12z" fill="#fff"/>',
+  electric: '<path d="M14 2 5 13.5h6L9.5 22 19 9.5h-6.2z" fill="#fff"/>',
+  grass: '<path d="M19.5 4.5C9 4 4 9 4.5 17c0 1 .3 2 .7 2.5C7 13 10 10.5 14 9c-4 2.5-6.5 5.5-8 10 9 .5 13.8-5.5 13.5-14.5z" fill="#fff"/>',
+  ice: '<g stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6"/><path d="M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></g>',
+  fighting: '<rect x="5" y="5" width="13.5" height="10" rx="3" fill="#fff"/><path d="M8.5 5.5v4M12 5.5v4M15.3 5.5v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M5.5 12.5h6.5a2 2 0 0 1 0 4H7l1 4.5h9l1.5-6" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><path d="M6 13h6" stroke="currentColor" stroke-width="1.3" opacity=".5"/>',
+  poison: '<path d="M12 3.5c4.7 0 8 3 8 7 0 2.4-1.2 4.2-3 5.2V19a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19v-3.3c-1.8-1-3-2.8-3-5.2 0-4 3.3-7 8-7z" fill="#fff"/><circle cx="9" cy="11" r="2" fill="currentColor"/><circle cx="15" cy="11" r="2" fill="currentColor"/>',
+  ground: '<path d="M2.5 19.5 9 8.5l3.5 5.5 2.5-3.5 6.5 9z" fill="#fff"/><path d="M2.5 21.5h19" stroke="#fff" stroke-width="2"/>',
+  flying: '<path d="M21.5 5.5C14 5 8.5 7.5 5 12.5 3.8 14.3 3 16.5 2.5 19c3-1.5 6.5-2.3 10.5-2.6-2.8-.4-5.2-.3-7.3.3 1.8-1.7 4.3-2.8 7.8-3.3-2.5-.4-4.7-.3-6.7.4 2.7-3.2 6.8-5.4 14.7-8.3z" fill="#fff"/>',
+  psychic: '<path d="M12 4.5c4.8 0 8.5 3.4 8.5 7.5S16.8 19.5 12 19.5 3.5 16.1 3.5 12 7.2 4.5 12 4.5z" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="#fff"/>',
+  bug: '<path d="M12 6.5c3.3 0 5.5 2.6 5.5 6.5 0 4-2.4 7-5.5 7s-5.5-3-5.5-7c0-3.9 2.2-6.5 5.5-6.5z" fill="#fff"/><path d="M12 7.5v12.5M9 4l1.8 2.6M15 4l-1.8 2.6M6.5 12H3.5M17.5 12h3M7 16.5l-2.5 2M17 16.5l2.5 2" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M12 8v11.5" stroke="currentColor" stroke-width="1.4" opacity=".4"/>',
+  rock: '<path d="M7.5 4 16 3.5l5 6.5-2.5 9.5-9 1.5L3 15.5l1.5-8z" fill="#fff"/><path d="M7.5 4 11 11l5-7.5M11 11l-8 4.5M11 11l7.5 8.5M11 11l10-1" stroke="currentColor" stroke-width="1.2" fill="none" opacity=".35"/>',
+  ghost: '<path d="M12 2.8c4.2 0 7 3.3 7 7.5v10.9l-2.3-1.8-2.4 1.8-2.3-1.8-2.3 1.8-2.4-1.8L5 21.2V10.3c0-4.2 2.8-7.5 7-7.5z" fill="#fff"/><ellipse cx="9.4" cy="10.5" rx="1.5" ry="2.2" fill="currentColor"/><ellipse cx="14.6" cy="10.5" rx="1.5" ry="2.2" fill="currentColor"/>',
+  dragon: '<path d="M4 20.5c1.5-6.5 5-11.5 11-15.5l1.5 3 4-1.5c-1.2 3.4-3 5.6-5.7 6.9l1.7 2.6c-3.8.4-6.4 1.6-8 3.5l-1.5-3.5z" fill="#fff"/>',
+  dark: '<path d="M15.5 3.2A9 9 0 1 0 20.8 15 7.2 7.2 0 0 1 15.5 3.2z" fill="#fff"/>',
+  steel: '<path d="M12 2.5 20.2 7.2v9.6L12 21.5l-8.2-4.7V7.2z" fill="#fff"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/>',
+  fairy: '<path d="M12 2c.8 5.2 2.8 7.2 8 8-5.2.8-7.2 2.8-8 8-.8-5.2-2.8-7.2-8-8 5.2-.8 7.2-2.8 8-8z" fill="#fff"/><path d="M19 15.5c.3 2 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1 3-3z" fill="#fff"/>',
+  stellar: '<path d="M12 2.5 14.7 9l7 .3-5.5 4.3 2 6.9L12 16.6l-6.2 3.9 2-6.9-5.5-4.3 7-.3z" fill="#fff"/>'
+};
+
+// Pastille ronde d'un type : symbole blanc sur la couleur du type (abréviation si le type n'a pas de symbole)
+function pastilleType(t, classe) {
+  const el = document.createElement('span');
+  el.className = classe || 'pastille-type';
+  const couleur = COULEURS_TYPES[t] || (t === 'stellar' ? '#40b5a5' : '#8a9a9a');
+  el.style.background = couleur;
+  el.style.color = couleur;
+  if (SYMBOLES_TYPES[t]) el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${SYMBOLES_TYPES[t]}</svg>`;
+  else { el.textContent = ABREV_TYPES[t] || (t || '?').slice(0, 3); el.style.color = '#fff'; }
+  el.title = t === 'stellar' ? 'Stellaire' : nomDonnee('types', t);
+  return el;
+}
+
+// Liste des Pokémon autour de celui choisi (même boîte / équipe) pour L / R
+function voisinsResume() {
+  if (!etat.choix) return [];
+  if (etat.choix.cote === 'banque') return boiteActuelle().pokemon.map((e, i) => (e ? i : -1)).filter((i) => i >= 0);
+  if (etat.choix.cote === 'jeu') return contenuJeu().map((e, i) => (e ? i : -1)).filter((i) => i >= 0);
+  return envoisJeu().map((_, i) => i);
+}
+function decalerResume(sens) {
+  const liste = voisinsResume();
+  const k = liste.indexOf(etat.choix.index);
+  if (k < 0 || liste.length < 2) return;
+  etat.choix = { ...etat.choix, index: liste[(k + sens + liste.length) % liste.length] };
+  dessiner();
+  ouvrirResume();
+}
+
+let resumeJeton = 0;
+async function ouvrirResume() {
+  const choisi = entreeChoisie();
+  if (!choisi) return;
+  const jeton = ++resumeJeton;
+  const { entree } = choisi;
+  const d = pk(entree);
+  const info = especeEntree(entree);
+  const json = await lireJson(`Data/Studio/pokemon/${d.id}.json`);
+  const forme = json ? ((json.forms || []).find((f) => f.form === (d.form || 0)) || (json.forms || [])[0] || {}) : {};
+  const moves = await Promise.all((Array.isArray(d.moves) ? d.moves : []).slice(0, 4).map(async (m) => {
+    const mj = symboleOk(m.id) ? await lireJson(`Data/Studio/moves/${m.id}.json`) : null;
+    return { id: m.id, pp: m.pp, type: mj && mj.type, ppMax: mj && mj.pp };
+  }));
+  if (jeton !== resumeJeton) return;
+  const r = $('resume');
+  r.innerHTML = '';
+
+  // barre : L / R, Ball, nom, sexe, niveau
+  const liste = voisinsResume();
+  const k = liste.indexOf(etat.choix.index);
+  const voisin = (sens) => {
+    if (liste.length < 2) return null;
+    const i = liste[(k + sens + liste.length) % liste.length];
+    return etat.choix.cote === 'banque' ? boiteActuelle().pokemon[i] : etat.choix.cote === 'jeu' ? contenuJeu()[i] : (envoisJeu()[i] || {}).entree;
+  };
+  const barre = document.createElement('div');
+  barre.className = 'barre';
+  const navG = document.createElement('div');
+  navG.className = 'nav';
+  const vg = voisin(-1);
+  if (vg) navG.appendChild(icone(especeEntree(vg)));
+  navG.insertAdjacentHTML('beforeend', '<span>‹</span><span class="lettre">L</span>');
+  navG.onclick = () => decalerResume(-1);
+  const centre = document.createElement('div');
+  centre.className = 'centre';
+  const ball = d.ball ? iconeDonnee('items', d.ball) || (nomDonnee('items', d.ball), iconeDonnee('items', d.ball)) : null;
+  centre.innerHTML = `<span>${ball ? `<img src="${ball}" alt="">` : ''}<b class="nom"></b></span>${d.gender === 1 ? '<span style="color:#3b7de0">♂</span>' : d.gender === 2 ? '<span style="color:#e0507a">♀</span>' : '<span></span>'}<span>N. ${Number(d.level) || '?'}</span>${d.shiny ? '<span style="color:#e0a000">★</span>' : ''}`;
+  centre.querySelector('.nom').textContent = nomAffiche(entree);
+  const navD = document.createElement('div');
+  navD.className = 'nav droite';
+  navD.insertAdjacentHTML('beforeend', '<span class="lettre">R</span><span>›</span>');
+  const vd = voisin(1);
+  if (vd) navD.appendChild(icone(especeEntree(vd)));
+  navD.onclick = () => decalerResume(1);
+  barre.append(navG, centre, navD);
+  r.appendChild(barre);
+
+  const grille = document.createElement('div');
+  grille.className = 'grille-resume';
+
+  // 1. Jugement (radar des IV) + statistiques
+  const gauche = document.createElement('div');
+  gauche.className = 'jugement';
+  gauche.innerHTML = '<div class="etiquette-bleue">Jugement</div>';
+  const ivs = Array.isArray(d.ivs) ? d.ivs.map((v) => Number(v) || 0) : [0, 0, 0, 0, 0, 0];
+  // ordre des IV : PV, Attaque, Défense, Vitesse, Att. Spé., Déf. Spé. ; sommets : PV (haut), Attaque, Défense, Vitesse (bas), Déf. Spé., Att. Spé.
+  const sommets = [[0, 'PV'], [1, 'Attaque'], [2, 'Défense'], [3, 'Vitesse'], [5, 'Déf. Spé.'], [4, 'Att. Spé.']];
+  const cx = 220, cy = 150, rayon = 92;
+  const point = (i, f) => { const a = -Math.PI / 2 + (i * Math.PI) / 3; return [cx + Math.cos(a) * rayon * f, cy + Math.sin(a) * rayon * f]; };
+  const hexa = sommets.map((_, i) => point(i, 1).join(',')).join(' ');
+  const forme_iv = sommets.map(([idx], i) => point(i, Math.max(0.06, ivs[idx] / 31)).join(',')).join(' ');
+  const axes = sommets.map((_, i) => `<line x1="${cx}" y1="${cy}" x2="${point(i, 1)[0]}" y2="${point(i, 1)[1]}" stroke="#7d7d7d" stroke-width="1.5"/>`).join('');
+  const etiquettes = sommets.map(([idx, nom], i) => {
+    const [x, y] = point(i, 1.42);
+    const ancre = Math.abs(x - cx) < 5 ? 'middle' : x > cx ? 'start' : 'end';
+    const dx = ancre === 'start' ? -18 : ancre === 'end' ? 18 : 0;
+    return `<text x="${x + dx}" y="${y - 4}" text-anchor="${ancre}" font-size="17" font-weight="700" fill="#fff" stroke="#556" stroke-width="3" paint-order="stroke">${nom}</text>` +
+      `<text x="${x + dx}" y="${y + 17}" text-anchor="${ancre}" font-size="16" fill="#555">${jugement(ivs[idx])}</text>`;
+  }).join('');
+  gauche.insertAdjacentHTML('beforeend', `<svg class="radar" viewBox="0 0 440 300"><polygon points="${hexa}" fill="#8e8e8e" stroke="#e8e8e8" stroke-width="5"/>${axes}<polygon points="${forme_iv}" fill="#c9b6ff" opacity=".95"/>${etiquettes}</svg>`);
+  grille.appendChild(gauche);
+
+  // 2. Espèce et attaques
+  const milieu = document.createElement('div');
+  milieu.className = 'carte-espece';
+  const tete = document.createElement('div');
+  tete.className = 'tete';
+  tete.innerHTML = `<span>N° ${info.id < 9999 ? info.id : '?'}</span><b class="esp"></b><span class="types"></span>`;
+  tete.querySelector('.esp').textContent = info.nomForme || info.nom;
+  if (info.fusion) tete.querySelector('.esp').textContent += ' (fusion)';
+  info.types.forEach((t) => tete.querySelector('.types').appendChild(pastilleType(t)));
+  milieu.appendChild(tete);
+  moves.forEach((m) => {
+    const l = document.createElement('div');
+    l.className = 'attaque-h';
+    l.appendChild(pastilleType(m.type));
+    const n = document.createElement('span');
+    n.textContent = nomDonnee('moves', m.id);
+    l.appendChild(n);
+    if (Number.isInteger(m.pp)) l.insertAdjacentHTML('beforeend', `<small>PP ${m.pp}${m.ppMax ? ' / ' + m.ppMax : ''}</small>`);
+    milieu.appendChild(l);
+  });
+  if (!moves.length) milieu.insertAdjacentHTML('beforeend', '<div class="attaque-h">Aucune attaque</div>');
+  grille.appendChild(milieu);
+
+  // 3. Sprite de face
+  const zone = document.createElement('div');
+  zone.className = 'sprite-zone';
+  const res = forme.resources || {};
+  let url = d.shiny && res.frontShiny ? `/jeu/graphics/pokedex/pokefrontshiny/${res.frontShiny}.png` : res.front ? `/jeu/graphics/pokedex/pokefront/${res.front}.png` : null;
+  if (info.fusion) url = d.shiny ? info.frontShiny : info.front;
+  if (url) zone.appendChild(spriteDex(url, info, ''));
+  else zone.appendChild(icone(info));
+  grille.appendChild(zone);
+
+  // 4. Statistiques (nature, talent, objet)
+  const basG = document.createElement('div');
+  basG.className = 'bas-gauche';
+  basG.innerHTML = '<div class="etiquette-bleue">Statistiques</div><div class="stats-tableau"></div>';
+  const tableau = basG.querySelector('.stats-tableau');
+  const ligne = (k2, v, img) => { const el = document.createElement('div'); el.innerHTML = '<span></span><span></span>'; el.firstChild.textContent = k2; if (img) { const i = document.createElement('img'); i.src = img; i.onerror = () => i.remove(); el.lastChild.appendChild(i); } el.lastChild.appendChild(document.createTextNode(v)); tableau.appendChild(el); };
+  ligne('Nature', nomDonnee('natures', d.nature) || '—');
+  ligne('Talent', nomDonnee('abilities', d.ability) || '—');
+  ligne('Objet tenu', d.item ? nomDonnee('items', d.item) : 'Aucun', d.item && iconeDonnee('items', d.item));
+  grille.appendChild(basG);
+
+  // 5. Dresseur d'origine, ID, rencontre
+  const basD = document.createElement('div');
+  basD.className = 'bas-droite';
+  basD.innerHTML = '<div class="bandeau-ot"><span>DO</span><span class="ot"></span><span>N° ID</span><span class="id"></span></div><div class="texte-origine"></div>';
+  basD.querySelector('.ot').textContent = d.ot || '—';
+  basD.querySelector('.id').textContent = String((Number(d.tid) || 0) % 1000000).padStart(6, '0');
+  const texte = basD.querySelector('.texte-origine');
+  const rr = entree.rencontre || {};
+  const jeuOrigine = origine(entree);
+  const date = Number.isInteger(rr.date) && rr.date > 0 ? new Date(rr.date * 1000).toLocaleDateString('fr-FR') : '';
+  const lieu = document.createElement('div');
+  if (rr.niveau === 0) lieu.innerHTML = 'Semble être né d\'un Œuf';
+  else lieu.innerHTML = `Semble avoir été rencontré pour la première fois${Number.isInteger(rr.niveau) ? ` au niveau ${rr.niveau}` : ''}`;
+  if (rr.lieu) { lieu.insertAdjacentHTML('beforeend', ' à <em></em>'); lieu.querySelector('em').textContent = rr.lieu; }
+  if (date) lieu.insertAdjacentHTML('beforeend', ` le ${date}`);
+  lieu.insertAdjacentHTML('beforeend', '.');
+  texte.appendChild(lieu);
+  if (jeuOrigine) { const o = document.createElement('div'); o.innerHTML = 'Jeu d\'origine : <em></em>'; o.querySelector('em').textContent = jeuOrigine; texte.appendChild(o); }
+  if (d.loyalty !== undefined) { const o = document.createElement('div'); o.textContent = `Bonheur : ${d.loyalty} / 255`; texte.appendChild(o); }
+  grille.appendChild(basD);
+  r.appendChild(grille);
+
+  r.classList.add('visible');
+  $('aide-touches').innerHTML = '<span class="touche">Échap</span>Retour &nbsp;&nbsp; <span class="touche">L</span><span class="touche">R</span>Pokémon précédent / suivant';
+  document.body.classList.add('en-resume');
+  majTitre();
+}
+function fermerResume() {
+  $('resume').classList.remove('visible');
+  $('aide-touches').innerHTML = '<span class="touche">Glisser</span>Déplacer';
+  document.body.classList.remove('en-resume');
+  majTitre();
+}
+// Double-clic sur une case : la case est redessinée au premier clic (le navigateur ne voit donc pas de double-clic),
+// on compare nous-mêmes les deux clics
+let dernierClic = null;
+function cliquerCase(choix) {
+  const maintenant = Date.now();
+  const double = choix && dernierClic && dernierClic.cote === choix.cote && dernierClic.index === choix.index && maintenant - dernierClic.t < 450;
+  etat.choix = choix;
+  dessiner();
+  dernierClic = choix && !double ? { ...choix, t: maintenant } : null;
+  if (double && entreeChoisie()) ouvrirResume();
+}
+document.addEventListener('keydown', (ev) => {
+  if ($('resume').classList.contains('visible')) {
+    if (ev.key === 'Escape' || ev.key === 'Backspace') { ev.preventDefault(); fermerResume(); }
+    else if (ev.key === 'ArrowLeft' || ev.key.toLowerCase() === 'l') { ev.preventDefault(); decalerResume(-1); }
+    else if (ev.key === 'ArrowRight' || ev.key.toLowerCase() === 'r') { ev.preventDefault(); decalerResume(1); }
+    return;
+  }
+  if ($('accueil').classList.contains('visible') && ev.key === 'Escape') { fermerAccueil(); return; }
+  if (ev.key.toLowerCase() === 'j' && !ev.ctrlKey && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) ouvrirAccueil();
+}, true);
+
 // --- Évènements -------------------------------------------------------------------------------------------------
 $('enregistrer').onclick = enregistrer;
 $('recharger').onclick = async () => {
@@ -1549,7 +2555,10 @@ $('apercu-fermer').onclick = () => $('voile-boites').classList.remove('visible')
 $('choix-jeu').onchange = (ev) => { etat.jeu = ev.target.value; etat.vueJeu = -1; etat.choix = null; dessiner(); };
 $('nav-boites').onclick = () => { etat.vue = 'boites'; dessiner(); };
 $('nav-dex').onclick = () => { etat.vue = 'dex'; dessiner(); };
+$('dex-liste').onchange = (ev) => { etat.dex = ev.target.value; etat.dexChoix = null; etat.dexForme = null; $('dex-grille').parentElement.scrollTop = 0; dessinerDex(); };
 $('nav-cadeaux').onclick = async () => { etat.vue = 'cadeaux'; await chargerCadeaux(); dessiner(); };
+$('nav-sac').onclick = () => { etat.vue = 'sac'; dessiner(); };
+$('sac-jeu').onchange = (e) => { sac.jeu = e.target.value; sac.choix = null; dessinerSac(); };
 $('cadeau-code-ok').onclick = validerCode;
 $('cadeau-code').onkeydown = (ev) => { ev.stopPropagation(); if (ev.key === 'Enter') validerCode(); };
 document.querySelectorAll('.filtres button').forEach((b) => { b.onclick = () => { etat.dexFiltre = b.dataset.filtre; dessinerDex(); }; });

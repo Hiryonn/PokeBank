@@ -12,8 +12,8 @@ const path = require('path');
 const http = require('http');
 const crypto = require('crypto');
 
-const AUTORISES = ['graphics/pokedex/pokeicon/', 'graphics/icons/', 'Data/Studio/', 'Data/Text/Dialogs/', 'Data/configs/plugins/cadeaux_mysteres.json'];
-const TYPES = { '.png': 'image/png', '.json': 'application/json; charset=utf-8', '.csv': 'text/csv; charset=utf-8', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
+const AUTORISES = ['graphics/pokedex/pokeicon/', 'graphics/pokedex/pokefront/', 'graphics/pokedex/pokefrontshiny/', 'audio/se/cries/', 'graphics/icons/', 'Data/Studio/', 'Data/Text/Dialogs/', 'Data/configs/plugins/cadeaux_mysteres.json', 'Data/configs/plugins/fusions.json', 'project_icon.png'];
+const TYPES = { '.png': 'image/png', '.json': 'application/json; charset=utf-8', '.csv': 'text/csv; charset=utf-8', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.ogg': 'audio/ogg' };
 const VERROU_PERIME = 6 * 3600 * 1000;
 const TAILLE_MAX = 64 * 1024 * 1024;
 
@@ -111,6 +111,16 @@ function demarrer({ page, donnees }) {
     if (chemin === '/' || chemin === '/index.html') return envoyerFichier(res, path.join(page, 'Banque Pokemon.html'));
     let m = /^\/outils\/([a-z_-]+\.(js|json))$/.exec(chemin);
     if (m) return envoyerFichier(res, path.join(page, m[1]));
+    if (chemin === '/dex') {
+      // liste des Pokédex du projet (Data/Studio/dex)
+      let noms = [];
+      try {
+        noms = fs.readdirSync(path.join(donnees, 'Data', 'Studio', 'dex')).filter((n) => /^[A-Za-z0-9_-]+\.json$/.test(n));
+      } catch {
+        noms = [];
+      }
+      return repondre(res, 200, noms.join('\n'));
+    }
     if (chemin.startsWith('/jeu/')) {
       const relatif = chemin.slice(5);
       if (relatif.includes('..') || relatif.includes(':') || relatif.includes('\\')) return repondre(res, 403);

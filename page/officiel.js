@@ -65,7 +65,7 @@ const Officiel = (() => {
     colosseum: 'Pokémon Colosseum', xd: 'Pokémon XD : le Souffle des Ténèbres',
     diamant: 'Pokémon Diamant', perle: 'Pokémon Perle', platine: 'Pokémon Platine',
     or_heartgold: 'Pokémon Or HeartGold', argent_soulsilver: 'Pokémon Argent SoulSilver',
-    noir: 'Pokémon Noir', blanc: 'Pokémon Blanc', noir_2: 'Pokémon Noir 2', blanc_2: 'Pokémon Blanc 2',
+    noir: 'Pokémon Noir', blanc: 'Pokémon Blanc', noir_2: 'Pokémon Noir 2', blanc_2: 'Pokémon Blanc 2', boundless_black_2: 'Pokémon Boundless Black 2',
     x: 'Pokémon X', y: 'Pokémon Y', rubis_omega: 'Pokémon Rubis Oméga', saphir_alpha: 'Pokémon Saphir Alpha',
     soleil: 'Pokémon Soleil', lune: 'Pokémon Lune', ultra_soleil: 'Pokémon Ultra-Soleil', ultra_lune: 'Pokémon Ultra-Lune',
     rouge_cv: 'Pokémon Rouge (Console virtuelle)', vert_cv: 'Pokémon Vert (Console virtuelle)',
@@ -143,6 +143,8 @@ const Officiel = (() => {
     if (g67) return g67;
     const switch89 = lireBDSP(b) || lireSwitch(b);
     if (switch89) return switch89;
+    const bb2 = lireBoundless(b);
+    if (bb2) return bb2;
     if (b.length >= 0x80000) {
       const g45 = lireGen5(b) || lireGen4(b);
       if (g45) return g45;
@@ -382,6 +384,55 @@ const Officiel = (() => {
     };
   }
 
+  // --- Boundless Black 2 (hack de Noir 2 : 1025 espèces, 40 boîtes) ------------------------------------------------
+  // Sauvegarde de 1 Mo : deux copies (0 et 0xC5000) avec une table des CRC à 0x36200, et un bloc « B2DEXEXT »
+  // (0x80000 ou 0xA0000) propre au hack. Les espèces après Genesect, quelques talents et objets ont des numéros
+  // internes différents du Pokédex national : tables ci-dessous (relevées dans le jeu par bb2-save-editor, GPL-3.0).
+  const BB2 = {"especes":{"710":656,"711":657,"712":658,"713":661,"714":662,"715":663,"716":669,"717":670,"718":671,"719":674,"720":675,"721":742,"722":743,"723":744,"724":745,"725":819,"726":820,"727":862,"728":919,"729":920,"730":921,"731":922,"732":923,"733":928,"734":929,"735":930,"736":980,"737":690,"738":691,"739":751,"740":752,"741":767,"742":768,"743":833,"744":834,"745":846,"746":847,"747":938,"748":939,"749":960,"750":961,"751":672,"752":673,"753":749,"754":750,"755":821,"756":822,"757":823,"758":827,"759":828,"760":915,"761":916,"762":917,"763":918,"764":926,"765":927,"766":940,"767":941,"768":781,"769":659,"770":660,"771":831,"772":832,"773":835,"774":836,"775":682,"776":683,"777":734,"778":735,"779":771,"780":965,"781":966,"782":684,"783":685,"784":837,"785":838,"786":839,"787":702,"788":731,"789":732,"790":733,"791":736,"792":737,"793":738,"794":843,"795":844,"796":872,"797":873,"798":932,"799":933,"800":934,"801":667,"802":668,"803":694,"804":695,"805":924,"806":925,"807":759,"808":760,"809":650,"810":651,"811":652,"812":653,"813":654,"814":655,"815":686,"816":687,"817":950,"818":764,"819":757,"820":758,"821":747,"822":748,"823":779,"824":863,"825":852,"826":853,"827":878,"828":879,"829":848,"830":849,"831":935,"832":936,"833":937,"834":957,"835":958,"836":959,"837":904,"838":753,"839":754,"840":856,"841":857,"842":858,"843":714,"844":715,"845":850,"846":851,"847":707,"848":777,"849":944,"850":945,"851":969,"852":970,"853":903,"854":859,"855":860,"856":861,"857":962,"858":948,"859":949,"860":692,"861":693,"862":829,"863":830,"864":870,"865":845,"866":871,"867":677,"868":678,"869":942,"870":943,"871":755,"872":756,"873":778,"874":704,"875":705,"876":706,"877":876,"878":968,"879":703,"880":769,"881":946,"882":840,"883":664,"884":665,"885":666,"886":953,"887":824,"888":825,"889":826,"890":877,"891":955,"892":956,"893":967,"894":696,"895":697,"896":854,"897":855,"898":761,"899":762,"900":763,"901":679,"902":680,"903":681,"904":999,"905":1000,"906":954,"907":739,"908":740,"909":766,"910":813,"911":814,"912":815,"913":868,"914":869,"915":676,"916":710,"917":711,"918":708,"919":709,"920":951,"921":952,"922":701,"923":700,"924":981,"925":973,"926":971,"927":972,"928":774,"929":741,"930":931,"931":776,"932":884,"933":775,"934":885,"935":886,"936":887,"937":963,"938":964,"939":746,"940":977,"941":978,"942":782,"943":783,"944":784,"945":875,"946":780,"947":688,"948":689,"949":976,"950":712,"951":713,"952":841,"953":842,"954":983,"955":975,"956":883,"957":882,"958":902,"959":897,"960":717,"961":786,"962":892,"963":698,"964":699,"965":890,"966":788,"967":719,"968":1015,"969":787,"970":773,"971":802,"972":896,"973":900,"974":795,"975":724,"976":770,"977":722,"978":723,"979":725,"980":726,"981":727,"982":728,"983":729,"984":730,"985":810,"986":811,"987":812,"988":816,"989":817,"990":818,"991":906,"992":907,"993":908,"994":909,"995":910,"996":911,"997":912,"998":913,"999":914,"1000":716,"1001":791,"1002":792,"1003":888,"1004":889,"1005":998,"1006":1007,"1007":1008,"1008":718,"1009":899,"1010":979,"1011":901,"1012":785,"1013":801,"1014":1001,"1015":1003,"1016":1004,"1017":794,"1018":793,"1019":865,"1020":1018,"1021":721,"1022":765,"1023":864,"1024":866,"1025":880,"1026":881,"1027":996,"1028":997,"1029":1016,"1030":905,"1031":982,"1032":807,"1033":974,"1034":1011,"1035":1013,"1036":1019,"1037":796,"1038":797,"1039":798,"1040":799,"1041":803,"1042":804,"1043":805,"1044":806,"1045":808,"1046":809,"1047":893,"1048":898,"1049":947,"1050":1012,"1051":1017,"1052":789,"1053":790,"1054":800,"1055":984,"1056":985,"1057":986,"1058":987,"1059":988,"1060":989,"1061":1005,"1062":1009,"1063":1020,"1064":1021,"1065":720,"1066":772,"1067":867,"1068":874,"1069":891,"1070":894,"1071":895,"1072":990,"1073":991,"1074":992,"1075":993,"1076":994,"1077":995,"1078":1002,"1079":1006,"1080":1010,"1081":1014,"1082":1022,"1083":1023,"1084":1024,"1085":1025},"talents":{"267":266,"299":300,"300":306,"301":299,"302":305,"304":307,"305":308,"306":309,"307":310,"308":0,"309":0,"310":0,"311":0,"312":0,"313":0,"314":0,"400":0,"401":0,"402":0,"403":0,"404":0,"405":0,"406":0,"407":0,"408":0,"409":0,"410":0,"411":0,"412":0,"413":0},"objets":{"431":0,"639":656,"640":657,"641":658,"642":659,"643":660,"644":661,"645":662,"646":663,"647":664,"648":665,"649":666,"650":667,"651":668,"652":669,"653":670,"654":671,"655":672,"656":673,"657":674,"658":675,"659":676,"660":677,"661":678,"662":679,"663":680,"664":681,"665":682,"666":683,"667":684,"668":685,"669":752,"670":753,"671":754,"672":755,"673":756,"674":757,"675":758,"676":759,"677":760,"678":761,"679":762,"680":763,"681":764,"682":767,"683":768,"684":769,"685":770,"686":2559,"687":2560,"688":2561,"689":2562,"690":2563,"691":2564,"692":2565,"693":2566,"694":2567,"695":2568,"696":2569,"697":2570,"698":2571,"699":2572,"700":2573,"701":2574,"702":2575,"703":2576,"704":2577,"705":2578,"706":2579,"707":2580,"708":2581,"709":2582,"710":2583,"711":2584,"712":2585,"713":2586,"714":2587,"715":2635,"716":2636,"717":2637,"718":2638,"719":2639,"720":2640,"721":2641,"722":2642,"723":2643,"724":2644,"725":2645,"726":2646,"727":2647,"728":2648,"729":2649,"730":2650,"731":1611,"732":647,"733":646,"734":1117,"735":1116,"736":2402,"737":2482,"738":2344,"739":1861,"740":849,"741":1692,"742":1880,"743":1691,"744":1253,"745":2403,"746":1109,"747":2137,"748":1857,"749":1231,"750":1232,"751":1233,"752":1234,"753":1235,"754":1236,"755":1237,"756":1238,"757":1239,"758":1240,"759":1241,"760":1242,"761":1243,"762":1244,"763":1245,"764":1246,"765":1247,"766":1248,"767":1249,"768":1250,"769":1251,"770":645,"771":1606,"772":1777,"773":1778,"774":1103,"775":1104,"776":2407,"777":2408,"778":2406,"779":2405,"780":765,"781":904,"782":905,"783":906,"784":907,"785":908,"786":909,"787":910,"788":911,"789":912,"790":913,"791":914,"792":915,"793":916,"794":917,"795":918,"796":919,"797":920,"798":644,"799":943,"800":944,"801":943,"802":944,"803":879,"804":1590,"805":1590,"806":853,"807":854,"808":855,"809":856,"810":1858,"811":795,"812":796,"813":640,"814":1120,"815":639,"816":650,"817":1582,"818":1592,"819":881,"820":882,"821":883,"822":884,"823":2479,"850":0,"851":0,"852":0,"853":0,"854":0,"855":0,"856":0,"857":0,"858":0,"859":0,"860":0,"861":0,"862":0,"863":0,"864":0,"865":0,"866":0,"867":0,"868":0,"869":0,"870":0,"871":0,"872":0,"873":0,"874":0,"875":0,"876":0,"877":0,"878":0,"879":0,"880":0,"881":0,"882":0,"883":0,"884":0,"885":0,"886":923,"887":0,"1000":708,"1001":773,"1002":452,"1003":0,"1004":0,"1024":690,"1025":691,"1026":692,"1027":693,"1028":694,"1029":2161,"1030":2162,"1031":2163,"1032":2164,"1033":2165,"1034":2166,"1035":2167,"1036":2168,"1037":2169,"1038":2170,"1039":2171,"1040":2172,"1041":2173,"1042":2174,"1043":2175,"1044":2176,"1045":2177,"1046":2178,"1047":2179,"1178":737},"lieux":{"154":"Flower Paradise","155":"Mt. Silver","156":"Mt. Silver Summit","157":"Mt. Silver Cave","158":"Mt. Silver Slopes","159":"Mt. Silver 3F","160":"Mt. Silver 1F","161":"Mt. Silver Foothills","162":"Mt. Silver Chamber A","163":"Mt. Silver Chamber B","164":"Ultra Deep Sea","165":"Ultra Forest","166":"Ultra Crater","167":"Ultra Desert","168":"Ultra Jungle","169":"Distortion World","170":"Alley Game Corner","171":"Faraway Island","172":"Badge Check Ruins","256":"Olivine City","257":"Route 29","258":"New Bark Town","259":"Cherrygrove City","260":"Route 30","261":"Route 31","262":"Violet City","263":"Route 31 Gate","264":"Route 32","265":"Route 33","266":"Azalea Town","267":"Route 34","268":"Goldenrod City","269":"Route 35","270":"Route 36","271":"Route 37","272":"Ecruteak City","273":"Route 38","274":"Route 39","275":"Route 35 Gate","276":"Route 46","277":"Ruins of Alph","278":"Route 42","279":"Mahogany Town","280":"Route 43","281":"Lake of Rage","282":"Route 44","283":"Blackthorn City","284":"Route 29 Gate","285":"Route 42 Gate","286":"Route 32 Gate","287":"Route 36 Gate","288":"Route 43 Gate","289":"Route 40","290":"Olivine Lighthouse","291":"Cianwood City","292":"Route 41","293":"Burned Tower","294":"Bellchime Trail","295":"Route 38 Gate","296":"Bell Tower","297":"Sprout Tower","298":"Union Cave","299":"Ilex Forest","300":"Ilex Forest Gate","301":"Slowpoke Well","302":"National Park","303":"National Park Gate","304":"Pokéathlon Dome","305":"Route 45","306":"Route 27","307":"Route 26","308":"Indigo Plateau","309":"Dragon's Den","310":"Cliff Edge Gate","311":"Mt. Mortar","312":"Tohjo Falls","313":"Victory Road","314":"Dark Cave","315":"Safari Zone Gate","316":"Route 48","317":"Safari Zone","318":"Route 28","319":"Mt. Silver","320":"Ice Path","321":"Sinjoh Ruins","322":"Route 47","323":"Cliff Cave","324":"Embedded Tower","325":"Whirl Islands"}};
+  const BB2_MIROIR = 0xC5000;
+  const BB2_TABLE = 0x36200;
+  const BB2_FIN = 0x362C4;
+  // blocs utiles : [début, longueur] (équipe, dresseur, boîtes 1-24 puis 25-40)
+  const BB2_EQUIPE = [0x18E00, 0x534];
+  const bb2Boite = (n) => (n < 24 ? 0x400 + n * 0x1000 : 0x25F00 + (n - 24) * 0x1000);
+  const texteAscii = (b, o, n) => String.fromCharCode(...b.slice(o, o + n));
+
+  function copieBB2(b, copie) {
+    if (u32(b, copie + 0x362BC) !== 0x31053527 || u32(b, copie + 0x362B8) !== BB2_FIN) return false;
+    if (crc16(b, copie + BB2_TABLE, 0xB4) !== u16(b, copie + 0x362C2)) return false;
+    const [o, n] = BB2_EQUIPE;
+    return crc16(b, copie + o, n) === u16(b, copie + o + n + 2);
+  }
+
+  function lireBoundless(b) {
+    const fichier = b.length === 0x100000 || (b.length === 0x10007A && texteAscii(b, b.length - 16, 16) === '|-DESMUME SAVE-|');
+    if (!fichier) return null;
+    if (texteAscii(b, 0x80000, 8) !== 'B2DEXEXT' && texteAscii(b, 0xA0000, 8) !== 'B2DEXEXT') return null;
+    const a = copieBB2(b, 0);
+    const m = copieBB2(b, BB2_MIROIR);
+    if (!a && !m) return null;
+    const copie = a && (!m || u32(b, 0x362B4) >= u32(b, BB2_MIROIR + 0x362B4)) ? 0 : BB2_MIROIR;
+    const s = b.slice(copie, copie + BB2_FIN);
+    const pokemon = [];
+    const nombre = Math.min(6, s[BB2_EQUIPE[0] + 4]);
+    for (let i = 0; i < nombre; i++) {
+      const o = BB2_EQUIPE[0] + 8 + i * 220;
+      pokemon.push({ gen: 5, bb2: true, lieu: 'Équipe', place: i, partie: true, donnees: s.slice(o, o + 220) });
+    }
+    for (let boite = 0; boite < 40; boite++) {
+      for (let place = 0; place < 30; place++) {
+        const o = bb2Boite(boite) + place * 136;
+        const donnees = s.slice(o, o + 136);
+        if (u32(donnees, 0) === 0 && u16(donnees, 6) === 0) continue;
+        pokemon.push({ gen: 5, bb2: true, lieu: `Boîte ${boite + 1}`, place, partie: false, donnees });
+      }
+    }
+    return {
+      generation: 5, hack: 'boundless_black_2', choixJeux: ['boundless_black_2'], jeu: 'boundless_black_2', langues: false,
+      dresseur: { brut: s.slice(0x19404, 0x19414), tid: u16(s, 0x19414), sid: u16(s, 0x19416) }, pokemon
+    };
+  }
+
   // Déchiffre un Pokémon des générations 4 et 5 (136 octets, + 100 ou 84 octets en équipe)
   function dechiffrer45(d) {
     const x = Uint8Array.from(d);
@@ -430,9 +481,17 @@ const Officiel = (() => {
   function convertir45(brut, sauvegarde, index) {
     const { x, pid, valide } = dechiffrer45(brut.donnees);
     if (!valide) return { probleme: 'Pokémon abîmé (données invalides)' };
-    const national = u16(x, 0x08);
-    if (!national) return { probleme: 'case vide' };
-    if (national > 649) return { probleme: 'espèce invalide' };
+    const bb2 = !!brut.bb2;
+    const interne = u16(x, 0x08);
+    if (!interne) return { probleme: 'case vide' };
+    const national = bb2 ? (BB2.especes[interne] ?? interne) : interne;
+    if (national > (bb2 ? 1025 : 649)) return { probleme: 'espèce invalide' };
+    // talent : Boundless Black 2 note l'octet haut à 0x43, marqué par « B2A\x01 » à 0x44
+    const marqueTalent = bb2 && x[0x44] === 0x42 && x[0x45] === 0x32 && x[0x46] === 0x41 && x[0x47] === 0x01;
+    const talentInterne = marqueTalent ? (x[0x43] << 8) | x[0x15] : x[0x15];
+    const talent = bb2 ? (BB2.talents[talentInterne] ?? talentInterne) : talentInterne;
+    const objetInterne = u16(x, 0x0A);
+    const objet = bb2 ? (BB2.objets[objetInterne] ?? objetInterne) : objetInterne;
     const iv = u32(x, 0x38);
     if ((iv >>> 30) & 1) return { probleme: 'œuf (il doit éclore dans son jeu)' };
     const gen = brut.gen;
@@ -447,13 +506,14 @@ const Officiel = (() => {
     const genre = [1, 2, 0][(drapeaux >> 1) & 3] ?? 0;
     const forme = drapeaux >> 3;
     const nature = gen === 5 ? x[0x41] % 25 : pid % 25;
-    const version = VERSIONS[x[0x5F]] || sauvegarde.jeu;
+    const version = bb2 ? sauvegarde.jeu : VERSIONS[x[0x5F]] || sauvegarde.jeu;
     const ballePk = balle(gen === 4 ? Math.max(x[0x83], x[0x86]) : x[0x83], index);
     const lieuNumero = gen === 4 ? (u16(x, 0x46) || u16(x, 0x80)) : u16(x, 0x80);
     const niveauRencontre = x[0x84] & 0x7F;
     const annee = x[0x7B];
     const date = x[0x7C] ? Math.floor(Date.UTC(2000 + annee, x[0x7C] - 1, x[0x7D], 12) / 1000) : undefined;
-    const rencontre = { lieu: nomLieu45(gen, lieuNumero), niveau: niveauRencontre, ...(date ? { date } : {}) };
+    const lieuTexte = (bb2 && BB2.lieux[lieuNumero]) || nomLieu45(gen, lieuNumero);
+    const rencontre = { lieu: lieuTexte, niveau: niveauRencontre, ...(date ? { date } : {}) };
     const empreinte = `g${gen}-${pid}-${tid}-${sid}-${national}`;
     // Feuilles d'Or (Or HeartGold / Argent SoulSilver) : octet 0x41, bits 0-4 = feuilles A à E, bit 5 = Couronne de Feuilles
     const bitsFeuilles = gen === 4 ? x[0x41] : 0;
@@ -462,8 +522,8 @@ const Officiel = (() => {
     const resultat = entreeDe(index, national, (fiche) => ({
       ...(feuilles ? { feuilles } : {}), ...(couronne ? { couronne: true } : {}),
       form: forme, level: brut.partie ? Math.max(1, Math.min(100, x[0x8C])) : niveau(exp, fiche.exp), shiny, gender: genre,
-      nature: index.natures[nature], ability: index.talents[String(x[0x15])] || fiche.talents[0],
-      item: u16(x, 0x0A) ? index.objets[String(u16(x, 0x0A))] : undefined,
+      nature: index.natures[nature], ability: index.talents[String(talent)] || fiche.talents[0],
+      item: objet ? index.objets[String(objet)] : undefined,
       name: surnom && !estNomEspece(surnom, fiche) ? surnom : '', ot, tid, loyalty: x[0x14], ball: ballePk, exp,
       ivs: [0, 5, 10, 15, 20, 25].map((s) => (iv >>> s) & 31),
       evs: [0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D].map((o) => x[o]),
