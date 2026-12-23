@@ -14,7 +14,7 @@
       "description": "Un Pikachu avec une Baie Oran, et des Super Bonbons pour ta partie.",
       "code": "",
       "pokemon": [
-        { "id": "pikachu", "level": 10, "ball": "cherish_ball", "item": "oran_berry", "ot": "Banque", "tid": 1, "lieu": "Évènement de bienvenue" }
+        { "id": "pikachu", "level": 10, "ball": "cherish_ball", "item": "oran_berry", "moves": ["thunder_shock", "quick_attack", "thunder_wave", "nuzzle"], "ot": "Banque", "tid": 1, "lieu": "Évènement de bienvenue" }
       ],
       "objets": [ { "id": "rare_candy", "nombre": 3 } ]
     },
