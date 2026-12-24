@@ -1,0 +1,9 @@
+{
+  "package": "com.ednidfactory.banquepokemon",
+  "nom": "Banque Pokemon",
+  "fond": "#00c0aa",
+  "barre": "header",
+  "page": "page/Banque Pokemon.html",
+  "copies": { "donnees": "jeu", "page": "outils" },
+  "local": ["/api/", "/dex"]
+}

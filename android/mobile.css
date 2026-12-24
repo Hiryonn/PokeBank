@@ -1,0 +1,95 @@
+/* Banque Pokemon sur téléphone */
+.m-seul, .m-fermer { display: none; }
+@media (max-width: 760px) {
+  body { grid-template-rows: auto auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); }
+  header { height: 52px; gap: 4px; padding: 0 6px 0 0; }
+  header .titre-home { min-width: 0; flex: 1; padding: 0 30px 0 12px; gap: 9px; }
+  header .titre-home svg { width: 28px; height: 28px; }
+  header .titre-home b { font-size: 17px; overflow: hidden; text-overflow: ellipsis; }
+  header .stats, header .horloge, header .avatar, header .espace, header #menu-accueil { display: none; }
+  .m-outil { display: grid; place-items: center; width: 42px; height: 42px; border: 0; background: none; color: var(--accent2); border-radius: 50%; padding: 0; }
+  .m-outil svg { width: 23px; height: 23px; }
+  .m-outil:disabled { opacity: .3; }
+  header #annuler, header #recharger, header #theme { display: none; }
+  header .btn.principal { padding: 8px 12px; }
+  header .btn.principal:disabled { display: none; }
+  .recherche { position: absolute; left: 8px; right: 96px; top: 6px; width: auto; height: 40px; font-size: 16px; background: var(--panneau); z-index: 5; display: none; }
+  body.m-cherche .recherche { display: block; }
+
+  /* Onglets en bas */
+  footer { display: none; }
+  nav { grid-row: 4; gap: 0; height: 60px; padding: 0; border-radius: 0; background: var(--panneau); box-shadow: 0 -1px 0 var(--bord); }
+  nav button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0; border-radius: 0; font-size: 11px; color: var(--doux); }
+  nav button svg { width: 24px; height: 24px; }
+  nav button.actif { background: none; color: var(--accent2); }
+  :root.sombre nav button.actif { color: #3fd9c5; }
+  :root.sombre .m-outil { color: #9fe2d8; }
+
+  main { padding: 8px; }
+  #vue-boites.active { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+  #vue-boites > .panneau { flex: none; overflow: visible; }
+  body.sans-jeu #panneau-jeu, body.m-aucun-jeu #panneau-jeu { display: none; }
+  #vue-dex, #vue-cadeaux, #vue-sac { grid-template-columns: minmax(0, 1fr); }
+  .corps { padding: 8px; }
+  .grille { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: auto; gap: 5px; width: 100%; }
+  .case { aspect-ratio: 1; border-radius: 11px; padding-bottom: 6px; touch-action: manipulation; }
+  .case .icone { width: 100%; max-width: 56px; height: auto; aspect-ratio: 1; }
+  .file .grille { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .entete { padding: 7px 8px; }
+  .entete .fleche { width: 44px; height: 38px; font-size: 20px; }
+  #panneau-banque .entete:first-child { flex-wrap: nowrap; overflow-x: auto; border-radius: var(--rond) var(--rond) 0 0; }
+  #panneau-banque .entete:first-child > .etiquette, #panneau-banque .entete:first-child > span { display: none; }
+  #panneau-banque .entete:first-child .btn { padding: 8px 13px; flex: none; }
+  .m-seul { display: inline-block; }
+  .choix-jeu { font-size: 16px; padding: 8px 12px; }
+  #dex-liste { flex: 1 1 100%; }
+  body.m-deplace .grille .case { border-color: var(--curseur); border-style: dashed; }
+  .fiche { overflow: visible; }
+  .fiche .rien { margin: 16px 0; }
+
+  #dex-grille { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 6px; }
+  #cadeaux-liste, #sac-grille { grid-template-columns: minmax(0, 1fr); }
+  .filtres button, .poches button { padding: 8px 13px; font-size: 13px; }
+  .poches { flex-wrap: nowrap; overflow-x: auto; }
+  .progression { flex: 1 1 100%; }
+  .code input { font-size: 16px; min-width: 0; padding: 8px 12px; }
+
+  /* Fiches du Pokédex, des cadeaux et du sac : par-dessus la liste, avec une croix */
+  #dex-fiche, #cadeau-fiche, #sac-fiche { display: none; }
+  body.m-fiche .vue.active > :is(#dex-fiche, #cadeau-fiche, #sac-fiche) { display: block; position: fixed; inset: 60px 8px 68px; z-index: 9; overflow-y: auto; padding: 14px; box-shadow: 0 0 0 100vmax rgba(0, 30, 30, .45); }
+  body.m-fiche .m-fermer { display: grid; place-items: center; position: fixed; z-index: 10; right: 14px; bottom: 76px; width: 50px; height: 50px; border: 0; border-radius: 50%; background: var(--accent); color: #fff; font-size: 24px; box-shadow: 0 4px 14px rgba(0, 0, 0, .3); }
+
+  /* Fenêtres */
+  .dialogue, .apercu-boites, .import { width: calc(100vw - 20px); max-height: calc(100% - 20px); }
+  .dialogue .btn { padding: 9px 16px; }
+  .apercu-boites .liste { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .import .cartes { grid-template-columns: minmax(0, 1fr); }
+  .import .bas { flex-wrap: wrap; }
+  .import .bas .note { flex: 1 1 100%; }
+  #toast { bottom: 76px; width: max-content; max-width: calc(100vw - 30px); border-radius: 18px; text-align: center; }
+
+  /* Menu */
+  #accueil { inset: 52px 0 60px 0; }
+  #accueil .consigne { font-size: 16px; padding: 10px 14px; }
+  #accueil .contenu { display: flex; flex-direction: column; align-items: stretch; gap: 16px; padding: 14px; overflow-y: auto; }
+  #accueil .sans-synchro { max-width: none; flex: none; }
+  #accueil .sans-synchro .logo-grand { height: 130px; }
+  #accueil .sans-synchro .logo-grand div { font-size: 34px; }
+  #accueil .sans-synchro .logo-grand div small { font-size: 28px; }
+  #accueil .droite { max-width: none; }
+
+  /* Résumé */
+  #resume { inset: 52px 0 60px 0; padding: 0 12px 20px; }
+  #resume .barre { grid-template-columns: 64px minmax(0, 1fr) 64px; margin: 0 -12px 10px; padding: 0 10px; }
+  #resume .barre .nav .lettre { display: none; }
+  #resume .barre .centre { font-size: 17px; gap: 12px; flex-wrap: wrap; }
+  #resume .grille-resume { display: flex; flex-direction: column; gap: 14px; }
+  #resume .carte-espece { margin-top: 0; align-self: stretch; }
+  #resume .carte-espece .tete { padding: 8px 14px; font-size: 17px; gap: 10px; }
+  #resume .stats-tableau div, #resume .attaque-h, #resume .texte-origine { font-size: 15px; }
+  #resume .attaque-h { padding: 9px 14px; gap: 12px; }
+  #resume .sprite-zone { min-height: 200px; order: -1; }
+  #resume .sprite-zone img.sprite { width: 180px; height: 180px; }
+  #resume .sprite-zone .marques { bottom: 0; }
+  #resume .bandeau-ot { font-size: 14px; }
+}
